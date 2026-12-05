@@ -94,7 +94,7 @@
             </div>
 
             <p class="text-xs text-slate-500 leading-relaxed mb-5">
-                Sistem ini dilindungi kata laluan rasmi untuk pengurusan implikasi kewangan, lejar bayaran peserta, semakan dokumen, dan tentatif lawatan.
+                Sistem ini dilindungi kata laluan rasmi untuk pengurusan implikasi kewangan, lejar bayaran peserta, semakan dokumen, dan tentatif lawatan (disegerakkan ke awan).
             </p>
 
             <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
@@ -115,7 +115,7 @@
 
                 <div class="flex items-center justify-between text-xs">
                     <label class="inline-flex items-center gap-2 text-slate-600 cursor-pointer select-none">
-                        <input type="checkbox" id="login-remember" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                        <input type="checkbox" id="login-remember" checked class="rounded border-slate-300 text-indigo-600 focus:ring-500">
                         <span>Kekalkan sesi pada pelayar ini</span>
                     </label>
                     <span class="text-slate-400">3 Modul Aktif</span>
@@ -132,7 +132,7 @@
 
             <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
                 <span>SK Wawasan, Parit Buntar</span>
-                <span>Akses Terkawal</span>
+                <span>Akses Terkawal • Cloud Sync</span>
             </div>
         </div>
     </div>
@@ -270,6 +270,10 @@
                                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/30 text-indigo-200 border border-indigo-400/30 tracking-wide uppercase">SK Wawasan Parit Buntar</span>
                                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">e-Lawatan Kewangan Pro</span>
                                 <span id="header-status-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/30">Status: Draf</span>
+                                <span id="cloud-sync-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/20 text-sky-200 border border-sky-400/30 flex items-center gap-1.5" title="Status penyegerakan pangkalan data awan Firebase">
+                                    <i id="cloud-sync-icon" class="fa-solid fa-cloud-arrow-up"></i>
+                                    <span id="cloud-sync-text">Awan: Menyambung...</span>
+                                </span>
                             </div>
                             <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-1">Sistem Pengiraan & Implikasi Kewangan</h1>
                         </div>
@@ -298,8 +302,11 @@
                             <button onclick="toggleBackupMenu(event)" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium transition flex items-center gap-1.5">
                                 <i class="fa-solid fa-database text-sky-400"></i> Data <i class="fa-solid fa-chevron-down text-[10px]"></i>
                             </button>
-                            <div id="backup-dropdown" class="hidden absolute right-0 mt-2 w-60 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-40 text-slate-700 text-xs">
-                                <button onclick="exportFinanceCSV()" class="w-full text-left px-4 py-2.5 hover:bg-slate-50 flex items-center gap-2.5 font-medium">
+                            <div id="backup-dropdown" class="hidden absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-40 text-slate-700 text-xs">
+                                <button onclick="forcePushToCloud()" class="w-full text-left px-4 py-2.5 hover:bg-slate-50 flex items-center gap-2.5 font-semibold text-sky-700">
+                                    <i class="fa-solid fa-cloud-arrow-up text-sky-600 text-sm"></i> Segerak Sekarang ke Awan
+                                </button>
+                                <button onclick="exportFinanceCSV()" class="w-full text-left px-4 py-2.5 hover:bg-slate-50 flex items-center gap-2.5 font-medium border-t border-slate-100">
                                     <i class="fa-solid fa-file-excel text-emerald-600 text-sm"></i> Eksport Kewangan (CSV)
                                 </button>
                                 <button onclick="exportParticipantsCSV()" class="w-full text-left px-4 py-2.5 hover:bg-slate-50 flex items-center gap-2.5 font-medium">
@@ -422,9 +429,7 @@
                                     <th class="py-3.5 px-4 font-bold text-emerald-900 bg-emerald-50/50">Modul 3: Kuala Lumpur & Putrajaya</th>
                                 </tr>
                             </thead>
-                            <tbody id="compare-table-body" class="divide-y divide-slate-200">
-                                <!-- Dijana secara dinamik oleh JS -->
-                            </tbody>
+                            <tbody id="compare-table-body" class="divide-y divide-slate-200"></tbody>
                         </table>
                     </div>
                 </div>
@@ -724,10 +729,10 @@
                         <!-- Bar Penapis Status & Carian Lejar -->
                         <div class="px-6 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
                             <div class="flex flex-wrap items-center gap-2">
-                                <button onclick="setLedgerStatusFilter('all')" id="filter-status-all" class="px-2.5 py-1 rounded-lg bg-slate-800 text-white font-semibold transition">Semua</button>
-                                <button onclick="setLedgerStatusFilter('paid')" id="filter-status-paid" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-semibold transition" id="stat-paid">Selesai: 0</button>
-                                <button onclick="setLedgerStatusFilter('partial')" id="filter-status-partial" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 font-semibold transition" id="stat-partial">Deposit: 0</button>
-                                <button onclick="setLedgerStatusFilter('unpaid')" id="filter-status-unpaid" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-semibold transition" id="stat-unpaid">Belum Bayar: 0</button>
+                                <button onclick="setLedgerStatusFilter('all')" id="filter-status-all" class="px-2.5 py-1 rounded-lg bg-slate-800 text-white font-semibold transition ring-2 ring-indigo-500">Semua</button>
+                                <button onclick="setLedgerStatusFilter('paid')" id="filter-status-paid" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-semibold transition">Selesai: 0</button>
+                                <button onclick="setLedgerStatusFilter('partial')" id="filter-status-partial" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 font-semibold transition">Deposit: 0</button>
+                                <button onclick="setLedgerStatusFilter('unpaid')" id="filter-status-unpaid" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-semibold transition">Belum Bayar: 0</button>
                             </div>
                             <div class="flex items-center gap-2">
                                 <input type="text" id="ledger-search" oninput="renderParticipantsTable()" placeholder="Cari nama / kelas / no. resit..."
@@ -890,9 +895,127 @@
         <!-- Footer -->
         <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400 no-print">
             <p>e-Lawatan Kewangan Pro • SK Wawasan, 34200 Parit Buntar, Perak.</p>
-            <p class="mt-1">Semua perubahan disimpan secara automatik dalam pelayar anda (3 Modul Terasing).</p>
+            <p class="mt-1">Disegerakkan ke awan (Firebase) dengan sandaran pelayar tempatan (3 Modul Terasing).</p>
         </footer>
     </div>
+
+    <!-- ===================================================================== -->
+    <!-- LOGIK APLIKASI & PENYEGERAKAN AWAN FIREBASE REALTIME DATABASE        -->
+    <!-- ===================================================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBzzr-ojCX9SubmyPwB--bU0MsoaRGP4YQ",
+            authDomain: "sistem-lawatan-skw.firebaseapp.com",
+            databaseURL: "https://sistem-lawatan-skw-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "sistem-lawatan-skw",
+            storageBucket: "sistem-lawatan-skw.firebasestorage.app",
+            messagingSenderId: "805802505425",
+            appId: "1:805802505425:web:816dddfff29eae03e601f0"
+        };
+
+        const DB_PATH = "skw_lawatan/pro_v1";
+        let dbRef = null;
+        let isApplyingRemoteUpdate = false;
+        let cloudSyncTimer = null;
+
+        function setCloudBadge(state, label) {
+            const badge = document.getElementById("cloud-sync-badge");
+            const icon = document.getElementById("cloud-sync-icon");
+            const text = document.getElementById("cloud-sync-text");
+            if (!badge || !icon || !text) return;
+
+            text.textContent = label;
+            if (state === "synced") {
+                badge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 flex items-center gap-1.5";
+                icon.className = "fa-solid fa-cloud-check";
+            } else if (state === "syncing") {
+                badge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/20 text-sky-200 border border-sky-400/30 flex items-center gap-1.5";
+                icon.className = "fa-solid fa-cloud-arrow-up fa-beat-fade";
+            } else {
+                badge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/30 flex items-center gap-1.5";
+                icon.className = "fa-solid fa-cloud-exclamation";
+            }
+        }
+
+        window.pushStateToCloud = function (immediate = false) {
+            if (!dbRef || isApplyingRemoteUpdate) return;
+            const doWrite = () => {
+                setCloudBadge("syncing", "Awan: Menyimpan...");
+                const payload = {
+                    updatedAt: Date.now(),
+                    currentModule: window.appState.currentModule,
+                    modules: window.appState.modules
+                };
+                set(dbRef, payload)
+                    .then(() => {
+                        setCloudBadge("synced", "Awan: Tersimpan");
+                    })
+                    .catch((err) => {
+                        console.error("Ralat simpan ke Firebase:", err);
+                        setCloudBadge("offline", "Awan: Semak Rules");
+                    });
+            };
+
+            if (immediate) {
+                clearTimeout(cloudSyncTimer);
+                doWrite();
+            } else {
+                clearTimeout(cloudSyncTimer);
+                cloudSyncTimer = setTimeout(doWrite, 350);
+            }
+        };
+
+        window.forcePushToCloud = function () {
+            const dd = document.getElementById("backup-dropdown");
+            if (dd) dd.classList.add("hidden");
+            window.pushStateToCloud(true);
+            window.showToast("Menyegerakkan data semasa ke awan Firebase...");
+        };
+
+        window.initFirebaseSync = function () {
+            try {
+                const app = initializeApp(firebaseConfig);
+                const db = getDatabase(app);
+                dbRef = ref(db, DB_PATH);
+                setCloudBadge("syncing", "Awan: Menyambung...");
+
+                onValue(dbRef, (snapshot) => {
+                    const remoteData = snapshot.val();
+                    if (remoteData && remoteData.modules) {
+                        isApplyingRemoteUpdate = true;
+                        window.appState.modules = remoteData.modules;
+                        if (remoteData.currentModule && remoteData.modules[remoteData.currentModule]) {
+                            window.appState.currentModule = remoteData.currentModule;
+                        }
+                        window.normalizeAndHydrateState();
+                        try {
+                            localStorage.setItem(window.STORAGE_KEY, JSON.stringify({
+                                currentModule: window.appState.currentModule,
+                                modules: window.appState.modules
+                            }));
+                        } catch (e) {}
+                        window.renderAll();
+                        window.resetScenarioInputs();
+                        isApplyingRemoteUpdate = false;
+                        setCloudBadge("synced", "Awan: Terselari");
+                    } else {
+                        // Jika pangkalan data awan masih kosong, muat naik data sedia ada
+                        setCloudBadge("synced", "Awan: sedia");
+                        window.pushStateToCloud(true);
+                    }
+                }, (error) => {
+                    console.error("Ralat pendengar Firebase:", error);
+                    setCloudBadge("offline", "Awan: Luar Talian");
+                });
+            } catch (err) {
+                console.error("Gagal memulakan Firebase:", err);
+                setCloudBadge("offline", "Awan: Luar Talian");
+            }
+        };
+    </script>
 
     <script>
         // ============================================================================
@@ -901,6 +1024,7 @@
         const SYSTEM_PASSWORD = 'Lawatanskw2027';
         const AUTH_SESSION_KEY = 'skw_lawatan_auth_v1';
         const STORAGE_KEY = 'skw_lawatan_kewangan_pro_v1';
+        window.STORAGE_KEY = STORAGE_KEY;
 
         const DEFAULT_CHECKLIST = [
             { id: 'c1', label: 'Kertas Cadangan & Implikasi Kewangan Lengkap', checked: true },
@@ -1125,6 +1249,7 @@
             isAdmin: true,
             modules: {}
         };
+        window.appState = appState;
         let expenseChartInstance = null;
         let activeReceiptParticipantIndex = null;
 
@@ -1196,26 +1321,15 @@
             document.getElementById('login-gate').classList.add('hidden');
             document.getElementById('app-shell').classList.remove('hidden');
             initAppData();
+            if (typeof window.initFirebaseSync === 'function') {
+                window.initFirebaseSync();
+            }
         }
 
         // ============================================================================
-        // INISIALISASI & PENYIMPANAN DATA
+        // INISIALISASI & PENYIMPANAN DATA (LOCALSTORAGE + FIREBASE CLOUD)
         // ============================================================================
-        function initAppData() {
-            try {
-                const saved = localStorage.getItem(STORAGE_KEY);
-                if (saved) {
-                    const parsed = JSON.parse(saved);
-                    appState.modules = parsed.modules || JSON.parse(JSON.stringify(DEFAULT_DATA));
-                    appState.currentModule = parsed.currentModule || 'mod1';
-                } else {
-                    appState.modules = JSON.parse(JSON.stringify(DEFAULT_DATA));
-                }
-            } catch (e) {
-                console.error("Ralat memuatkan data:", e);
-                appState.modules = JSON.parse(JSON.stringify(DEFAULT_DATA));
-            }
-
+        function normalizeAndHydrateState() {
             ['mod1', 'mod2', 'mod3'].forEach(modKey => {
                 const fallbackMod = DEFAULT_DATA[modKey];
                 const m = appState.modules[modKey] || JSON.parse(JSON.stringify(fallbackMod));
@@ -1235,6 +1349,25 @@
                     m.checklist = JSON.parse(JSON.stringify(DEFAULT_CHECKLIST));
                 }
             });
+        }
+        window.normalizeAndHydrateState = normalizeAndHydrateState;
+
+        function initAppData() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    appState.modules = parsed.modules || JSON.parse(JSON.stringify(DEFAULT_DATA));
+                    appState.currentModule = parsed.currentModule || 'mod1';
+                } else {
+                    appState.modules = JSON.parse(JSON.stringify(DEFAULT_DATA));
+                }
+            } catch (e) {
+                console.error("Ralat memuatkan data:", e);
+                appState.modules = JSON.parse(JSON.stringify(DEFAULT_DATA));
+            }
+
+            normalizeAndHydrateState();
 
             const now = new Date();
             document.getElementById('print-date').textContent = now.toLocaleDateString('ms-MY', {
@@ -1245,7 +1378,7 @@
             resetScenarioInputs();
         }
 
-        function saveState() {
+        function saveState(immediateCloud = false) {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify({
                     currentModule: appState.currentModule,
@@ -1254,6 +1387,9 @@
             } catch (e) {
                 console.error("Gagal menyimpan data:", e);
                 showToast('Amaran: Ruang simpanan pelayar penuh atau disekat.', 'warning');
+            }
+            if (typeof window.pushStateToCloud === 'function') {
+                window.pushStateToCloud(immediateCloud);
             }
         }
 
@@ -1292,6 +1428,7 @@
                 setTimeout(() => toast.remove(), 300);
             }, 3200);
         }
+        window.showToast = showToast;
 
         function showConfirmModal(title, message, onConfirm) {
             const modal = document.getElementById('confirm-modal');
@@ -1376,7 +1513,7 @@
             const mod = appState.modules[appState.currentModule];
             if (!mod) return;
             mod[field] = val;
-            saveState();
+            saveState(true);
             renderAll();
             showToast(field === 'tripDate' ? 'Tarikh cadangan lawatan dikemas kini.' : `Status dokumen diubah kepada "${val}".`);
         }
@@ -1584,7 +1721,7 @@
                 }
             });
 
-            saveState();
+            saveState(true);
             renderParticipantsTable();
             showToast(`${updated} rekod peserta ditandakan Selesai Bayar.`);
         }
@@ -1601,7 +1738,7 @@
                 receipt: '-',
                 parentPhone: ''
             });
-            saveState();
+            saveState(true);
             renderParticipantsTable();
             showToast('Ruang peserta baharu ditambah ke dalam lejar.');
         }
@@ -1610,7 +1747,7 @@
             if (!appState.isAdmin) return;
             const mod = appState.modules[appState.currentModule];
             mod.participants.splice(idx, 1);
-            saveState();
+            saveState(true);
             renderParticipantsTable();
             showToast('Peserta dipadam daripada lejar.', 'warning');
         }
@@ -1637,7 +1774,7 @@
                 mod.income[1].qty = 1;
                 mod.income[1].syncType = 'none';
             }
-            saveState();
+            saveState(true);
             renderAll();
             switchSubTab('finance');
             showToast('Jumlah kutipan lejar berjaya disegerakkan ke Anggaran Pendapatan!');
@@ -1708,7 +1845,7 @@
                 price: 'TBC',
                 pic: 'Nama & Tel PIC: -'
             });
-            saveState();
+            saveState(true);
             renderItineraryTable();
             showToast('Slot tentatif baharu ditambah.');
         }
@@ -1717,7 +1854,7 @@
             if (!appState.isAdmin) return;
             const mod = appState.modules[appState.currentModule];
             mod.itinerary.splice(idx, 1);
-            saveState();
+            saveState(true);
             renderItineraryTable();
             showToast('Slot tentatif dipadam.', 'warning');
         }
@@ -1758,7 +1895,7 @@
             const mod = appState.modules[appState.currentModule];
             if (!mod.checklist[idx]) return;
             mod.checklist[idx].checked = !mod.checklist[idx].checked;
-            saveState();
+            saveState(true);
             renderChecklist();
         }
 
@@ -1770,7 +1907,7 @@
             const mod = appState.modules[appState.currentModule];
             mod.checklist.push({ id: 'c_' + Date.now(), label: text, checked: false });
             input.value = '';
-            saveState();
+            saveState(true);
             renderChecklist();
             showToast('Item senarai semak ditambah.');
         }
@@ -1779,7 +1916,7 @@
             if (!appState.isAdmin) return;
             const mod = appState.modules[appState.currentModule];
             mod.checklist.splice(idx, 1);
-            saveState();
+            saveState(true);
             renderChecklist();
         }
 
@@ -1798,6 +1935,7 @@
                 renderScenarioSimulation();
             }
         }
+        window.resetScenarioInputs = resetScenarioInputs;
 
         function renderScenarioSimulation() {
             const mod = appState.modules[appState.currentModule];
@@ -1855,7 +1993,7 @@
                 if (item.syncType === 'guru') item.qty = mod.guruCount;
             });
 
-            saveState();
+            saveState(true);
             renderAll();
             switchSubTab('finance');
             showToast('Parameter simulasi berjaya diterapkan ke modul semasa!');
@@ -1960,9 +2098,9 @@
                     const imported = JSON.parse(e.target.result);
                     if (imported && imported.mod1 && imported.mod2 && imported.mod3) {
                         appState.modules = imported;
-                        saveState();
+                        saveState(true);
                         initAppData();
-                        showToast('Data sandaran berjaya dipulihkan untuk semua 3 modul!');
+                        showToast('Data sandaran berjaya dipulihkan & disegerakkan ke awan!');
                     } else {
                         showToast('Format fail sandaran tidak sah.', 'error');
                     }
@@ -1981,7 +2119,7 @@
                 `Semua pengubahsuaian dalam "${mod.shortTitle}" akan dikembalikan kepada angka asal Kertas Cadangan. Modul lain tidak akan terjejas.`,
                 () => {
                     appState.modules[appState.currentModule] = JSON.parse(JSON.stringify(DEFAULT_DATA[appState.currentModule]));
-                    saveState();
+                    saveState(true);
                     renderAll();
                     resetScenarioInputs();
                     showToast(`${mod.badge} berjaya dikembalikan kepada tetapan asal.`);
@@ -2017,7 +2155,7 @@
                 showToast('Ruang perbelanjaan baharu ditambah.');
             }
 
-            saveState();
+            saveState(true);
             renderAll();
         }
 
@@ -2032,7 +2170,7 @@
                 `Adakah anda pasti ingin memadam ruang "${itemName}" daripada ${mod.badge}?`,
                 () => {
                     list.splice(index, 1);
-                    saveState();
+                    saveState(true);
                     renderAll();
                     showToast('Ruang berjaya dipadam.', 'warning');
                 }
@@ -2074,7 +2212,7 @@
                 if (item.syncType === 'guru') item.qty = newGuru;
             });
 
-            saveState();
+            saveState(true);
             renderAll();
             renderScenarioSimulation();
             showToast(`Bilangan peserta dikemas kini: ${newMurid} Murid, ${newGuru} Guru.`);
@@ -2222,6 +2360,7 @@
 
             recalculateTotalsAndUI();
         }
+        window.renderAll = renderAll;
 
         function recalculateTotalsAndUI() {
             const mod = appState.modules[appState.currentModule];
@@ -2437,7 +2576,7 @@
             }
 
             resultsEl.innerHTML = '';
-            matches.slice(0, 20).forEach((item, i) => {
+            matches.slice(0, 20).forEach((item) => {
                 const btn = document.createElement('button');
                 btn.className = 'w-full text-left px-4 py-3 hover:bg-indigo-50/70 transition flex items-center justify-between gap-3';
                 btn.innerHTML = `
