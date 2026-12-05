@@ -1,0 +1,2731 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>e-Lawatan Kewangan Pro | SK Wawasan Parit Buntar</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js untuk visualisasi data kewangan -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Gaya Cetakan Rasmi Sekolah */
+        @media print {
+            body {
+                background-color: white !important;
+                color: black !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .shadow-lg, .shadow-md, .shadow-sm, .shadow {
+                box-shadow: none !important;
+            }
+            .border {
+                border-color: #cbd5e1 !important;
+            }
+            input:not(.print-keep), select:not(.print-keep) {
+                border: none !important;
+                background: transparent !important;
+                padding: 0 !important;
+                appearance: none !important;
+            }
+            .card-print {
+                break-inside: avoid;
+                border: 1px solid #94a3b8 !important;
+                margin-bottom: 1rem;
+            }
+        }
+        .print-only {
+            display: none;
+        }
+        /* Gaya Khusus Cetak Resit Individu */
+        body.printing-receipt #app-shell > :not(#receipt-print-modal) {
+            display: none !important;
+        }
+        body.printing-receipt #receipt-print-modal {
+            position: static !important;
+            display: block !important;
+            background: white !important;
+            padding: 0 !important;
+            overflow: visible !important;
+        }
+        body.printing-receipt #receipt-print-card {
+            box-shadow: none !important;
+            border: 1px solid #334155 !important;
+            max-width: 100% !important;
+        }
+        /* Animasi Halus */
+        .fade-in {
+            animation: fadeIn 0.25s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-800">
+
+    <!-- ===================================================================== -->
+    <!-- GERBANG LOG MASUK KATA LALUAN (Lawatanskw2027)                       -->
+    <!-- ===================================================================== -->
+    <div id="login-gate" class="fixed inset-0 z-50 bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-7 sm:p-8 shadow-2xl border border-slate-200/80 fade-in">
+            <div class="flex items-center gap-3.5 mb-6">
+                <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-xl shadow-lg shadow-indigo-600/30 shrink-0">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full">SK Wawasan Parit Buntar</span>
+                    <h1 class="text-xl font-extrabold text-slate-900 mt-1">e-Lawatan Kewangan Pro</h1>
+                </div>
+            </div>
+
+            <p class="text-xs text-slate-500 leading-relaxed mb-5">
+                Sistem ini dilindungi kata laluan rasmi untuk pengurusan implikasi kewangan, lejar bayaran peserta, semakan dokumen, dan tentatif lawatan.
+            </p>
+
+            <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+                <div>
+                    <label for="login-password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        Kata Laluan Sistem
+                    </label>
+                    <div class="relative">
+                        <input type="password" id="login-password" autocomplete="current-password" required
+                            placeholder="Masukkan kata laluan..."
+                            class="w-full pl-4 pr-11 py-3 bg-slate-50 border border-slate-300 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 rounded-xl text-sm font-semibold text-slate-900 outline-none transition">
+                        <button type="button" onclick="togglePasswordVisibility()" aria-label="Tunjuk atau sembunyi kata laluan"
+                            class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1">
+                            <i id="login-eye-icon" class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs">
+                    <label class="inline-flex items-center gap-2 text-slate-600 cursor-pointer select-none">
+                        <input type="checkbox" id="login-remember" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                        <span>Kekalkan sesi pada pelayar ini</span>
+                    </label>
+                    <span class="text-slate-400">3 Modul Aktif</span>
+                </div>
+
+                <p id="login-error" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5">
+                    <i class="fa-solid fa-circle-xmark mr-1"></i> Kata laluan tidak sah. Sila cuba semula.
+                </p>
+
+                <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white text-sm font-bold shadow-lg shadow-indigo-600/25 transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-unlock-keyhole"></i> Masuk ke Sistem
+                </button>
+            </form>
+
+            <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+                <span>SK Wawasan, Parit Buntar</span>
+                <span>Akses Terkawal</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- KERANGKA UTAMA APLIKASI (TERKUNCI SEHINGGA LOG MASUK BERJAYA)         -->
+    <!-- ===================================================================== -->
+    <div id="app-shell" class="hidden">
+
+        <!-- Notifikasi Toast (Ganti alert) -->
+        <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 no-print"></div>
+
+        <!-- Modal Pengesahan (Ganti confirm) -->
+        <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
+            <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 transform transition-all fade-in">
+                <div class="flex items-center gap-3 text-amber-600 mb-3">
+                    <div class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900" id="modal-title">Pengesahan Tindakan</h3>
+                </div>
+                <p class="text-slate-600 text-sm mb-6 leading-relaxed" id="modal-message">Adakah anda pasti ingin meneruskan tindakan ini?</p>
+                <div class="flex justify-end gap-3">
+                    <button id="modal-cancel" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Batal</button>
+                    <button id="modal-confirm" class="px-4 py-2 rounded-xl text-sm font-medium bg-red-600 text-white hover:bg-red-700 shadow-sm transition">Ya, Teruskan</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Resit Rasmi Peserta (Cetak & Hantar WhatsApp Ibu Bapa) -->
+        <div id="receipt-print-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
+            <div id="receipt-print-card" class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-200 fade-in my-auto">
+                <div class="flex items-start justify-between border-b-2 border-slate-800 pb-4">
+                    <div>
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">Resit Rasmi Kutipan Lawatan</span>
+                        <h3 class="text-base font-extrabold text-slate-900 mt-1">SK WAWASAN, 34200 PARIT BUNTAR</h3>
+                        <p id="rcpt-module-name" class="text-xs font-semibold text-slate-600 mt-0.5">-</p>
+                    </div>
+                    <div class="text-right text-xs">
+                        <p class="text-slate-400 font-semibold uppercase text-[10px]">No. Resit</p>
+                        <p id="rcpt-number" class="font-extrabold text-slate-900 text-sm">-</p>
+                    </div>
+                </div>
+
+                <div class="py-4 space-y-2.5 text-xs border-b border-slate-200">
+                    <div class="flex justify-between gap-2">
+                        <span class="text-slate-500">Nama Peserta:</span>
+                        <span id="rcpt-name" class="font-bold text-slate-900 text-right">-</span>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                        <span class="text-slate-500">Kategori / Kelas:</span>
+                        <span id="rcpt-role" class="font-semibold text-slate-800 text-right">-</span>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                        <span class="text-slate-500">Tarikh Lawatan:</span>
+                        <span id="rcpt-date" class="font-semibold text-slate-800 text-right">-</span>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                        <span class="text-slate-500">Status Pembayaran:</span>
+                        <span id="rcpt-status" class="font-bold text-emerald-700 text-right">-</span>
+                    </div>
+                </div>
+
+                <div class="py-4 bg-slate-50 rounded-2xl px-4 my-4 space-y-2 text-xs">
+                    <div class="flex justify-between">
+                        <span class="text-slate-600">Sasaran Bayaran Lawatan:</span>
+                        <span id="rcpt-target" class="font-bold text-slate-800">RM 0.00</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-600">Jumlah Bayaran Diterima:</span>
+                        <span id="rcpt-paid" class="font-extrabold text-emerald-700 text-sm">RM 0.00</span>
+                    </div>
+                    <div class="flex justify-between border-t border-slate-200 pt-2">
+                        <span class="font-bold text-slate-700">Baki Tertunggak:</span>
+                        <span id="rcpt-balance" class="font-extrabold text-rose-600">RM 0.00</span>
+                    </div>
+                </div>
+
+                <!-- No. Telefon Ibu Bapa / Waris untuk WhatsApp -->
+                <div class="mb-4 no-print">
+                    <label for="rcpt-parent-phone" class="block text-[11px] font-bold text-slate-600 uppercase mb-1">
+                        No. Telefon WhatsApp Ibu Bapa / Waris (Pilihan)
+                    </label>
+                    <input type="tel" id="rcpt-parent-phone" oninput="saveReceiptParentPhone(this.value)" placeholder="Contoh: 0123456789 atau 60123456789"
+                        class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500">
+                    <p class="text-[10px] text-slate-400 mt-1">Jika dikosongkan, WhatsApp akan dibuka supaya anda boleh memilih kenalan ibu bapa secara terus.</p>
+                </div>
+
+                <div class="text-[11px] text-slate-500 italic mb-5">
+                    Disediakan oleh: Muhammad Amsyar bin Azman (Penyelaras Lawatan, SK Wawasan Parit Buntar). Resit ini dijana secara elektronik oleh sistem e-Lawatan Kewangan Pro.
+                </div>
+
+                <div class="flex flex-wrap items-center justify-end gap-2 no-print">
+                    <button onclick="closeReceiptModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                        Tutup
+                    </button>
+                    <button onclick="copyReceiptTextToClipboard()" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition flex items-center gap-1.5">
+                        <i class="fa-regular fa-copy"></i> Salin Resit
+                    </button>
+                    <button onclick="sendReceiptWhatsApp()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+                        <i class="fa-brands fa-whatsapp text-sm"></i> Hantar WS Ibu Bapa
+                    </button>
+                    <button onclick="printReceiptCard()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-print"></i> Cetak Resit
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Carian Pantas (Ctrl/Cmd + K) -->
+        <div id="quick-search-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-start justify-center pt-20 p-4 no-print">
+            <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden fade-in">
+                <div class="p-3.5 border-b border-slate-200 flex items-center gap-3">
+                    <i class="fa-solid fa-magnifying-glass text-indigo-600"></i>
+                    <input type="text" id="quick-search-input" oninput="runQuickSearch()" placeholder="Cari peserta, item kewangan, aktiviti atau modul..."
+                        class="w-full text-sm font-medium text-slate-800 outline-none">
+                    <button onclick="closeQuickSearch()" class="text-xs font-semibold text-slate-400 hover:text-slate-700 px-2 py-1 rounded bg-slate-100">ESC</button>
+                </div>
+                <div id="quick-search-results" class="max-h-80 overflow-y-auto divide-y divide-slate-100 text-xs">
+                    <div class="p-6 text-center text-slate-400">Taip kata kunci untuk mencari merentas semua modul.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Header Utama -->
+        <header class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white shadow-lg no-print">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-300 text-2xl shadow-inner shrink-0">
+                            <i class="fa-solid fa-school-flag"></i>
+                        </div>
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/30 text-indigo-200 border border-indigo-400/30 tracking-wide uppercase">SK Wawasan Parit Buntar</span>
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">e-Lawatan Kewangan Pro</span>
+                                <span id="header-status-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/30">Status: Draf</span>
+                            </div>
+                            <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-1">Sistem Pengiraan & Implikasi Kewangan</h1>
+                        </div>
+                    </div>
+
+                    <!-- Kawalan Pentadbir & Tindakan Pantas -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="openQuickSearch()" class="px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium transition flex items-center gap-2" title="Carian Pantas (Ctrl/Cmd + K)">
+                            <i class="fa-solid fa-magnifying-glass text-indigo-400"></i>
+                            <span>Cari</span>
+                            <kbd class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-semibold bg-slate-900 text-slate-400 rounded border border-slate-700">⌘K</kbd>
+                        </button>
+
+                        <div class="flex items-center bg-slate-800/80 border border-slate-700 rounded-xl p-1">
+                            <span class="text-xs font-medium text-slate-300 px-2"><i class="fa-solid fa-user-shield text-indigo-400 mr-1"></i> Admin:</span>
+                            <button id="toggle-admin-btn" onclick="toggleAdminMode()" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500 text-white shadow transition">
+                                AKTIF
+                            </button>
+                        </div>
+
+                        <button onclick="resetCurrentModule()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium transition flex items-center gap-1.5" title="Set semula modul semasa kepada nilai asal">
+                            <i class="fa-solid fa-rotate-left text-amber-400"></i> Reset
+                        </button>
+
+                        <div class="relative inline-block">
+                            <button onclick="toggleBackupMenu(event)" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-database text-sky-400"></i> Data <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                            </button>
+                            <div id="backup-dropdown" class="hidden absolute right-0 mt-2 w-60 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-40 text-slate-700 text-xs">
+                                <button onclick="exportFinanceCSV()" class="w-full text-left px-4 py-2.5 hover:bg-slate-50 flex items-center gap-2.5 font-medium">
+                                    <i class="fa-solid fa-file-excel text-emerald-600 text-sm"></i> Eksport Kewangan (CSV)
+                                </button>
+                                <button onclick="exportParticipantsCSV()" class="w-full text-left px-4 py-2.5 hover:bg-slate-50 flex items-center gap-2.5 font-medium">
+                                    <i class="fa-solid fa-users-gear text-teal-600 text-sm"></i> Eksport Lejar Peserta (CSV)
+                                </button>
+                                <button onclick="exportJSON()" class="w-full text-left px-4 py-2.5 hover:bg-slate-50 flex items-center gap-2.5 font-medium border-t border-slate-100">
+                                    <i class="fa-solid fa-download text-indigo-600 text-sm"></i> Muat Turun Sandaran (.json)
+                                </button>
+                                <label class="w-full text-left px-4 py-2.5 hover:bg-slate-50 flex items-center gap-2.5 font-medium cursor-pointer border-t border-slate-100">
+                                    <i class="fa-solid fa-upload text-amber-600 text-sm"></i> Pulihkan Sandaran (.json)
+                                    <input type="file" accept=".json,application/json" onchange="importJSON(event)" class="hidden">
+                                </label>
+                            </div>
+                        </div>
+
+                        <button onclick="sendFinanceSummaryWhatsApp()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-md transition flex items-center gap-1.5" title="Hantar Ringkasan Kewangan ke WhatsApp">
+                            <i class="fa-brands fa-whatsapp text-sm"></i> <span class="hidden sm:inline">WS Ringkasan</span>
+                        </button>
+
+                        <button onclick="copyFinanceSummaryText()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition flex items-center gap-1.5" title="Salin Ringkasan Kewangan ke Papan Klip">
+                            <i class="fa-regular fa-copy text-indigo-300"></i> <span class="hidden sm:inline">Salin</span>
+                        </button>
+
+                        <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-md shadow-indigo-950/60 transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-print"></i> Cetak
+                        </button>
+
+                        <button onclick="lockSystem()" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/30 text-rose-200 text-xs font-semibold transition flex items-center gap-1.5" title="Kunci semula sistem">
+                            <i class="fa-solid fa-lock"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Navigasi 3 Modul Berasingan + Mod Perbandingan -->
+                <div class="mt-6 pt-4 border-t border-slate-800">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
+                        <p class="text-xs text-slate-400 font-medium uppercase tracking-wider"><i class="fa-solid fa-layer-group mr-1 text-indigo-400"></i> Pilih Modul Kertas Cadangan (Data Diasingkan Sepenuhnya):</p>
+                        <button onclick="toggleCompareView()" id="btn-compare-mode" class="self-start sm:self-auto px-3 py-1 rounded-lg text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/40 hover:bg-amber-500/30 transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-code-compare"></i> Bandingkan 3 Modul Bersebelahan
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3" id="module-tabs">
+                        <!-- Tab 1 -->
+                        <button onclick="switchModule('mod1')" id="tab-mod1" class="module-tab text-left p-3.5 rounded-xl border transition-all flex items-start justify-between gap-3">
+                            <div class="flex items-start gap-3 min-w-0">
+                                <div class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm shrink-0 mt-0.5 tab-badge">1</div>
+                                <div class="min-w-0">
+                                    <div class="font-bold text-sm tab-title truncate">Langkawi (Tanpa Island Hopping)</div>
+                                    <div id="tab-date-mod1" class="text-xs opacity-80 mt-0.5 truncate">-</div>
+                                </div>
+                            </div>
+                            <span id="tab-bal-mod1" class="text-[11px] font-bold px-2 py-0.5 rounded bg-black/20 shrink-0">-</span>
+                        </button>
+                        <!-- Tab 2 -->
+                        <button onclick="switchModule('mod2')" id="tab-mod2" class="module-tab text-left p-3.5 rounded-xl border transition-all flex items-start justify-between gap-3">
+                            <div class="flex items-start gap-3 min-w-0">
+                                <div class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm shrink-0 mt-0.5 tab-badge">2</div>
+                                <div class="min-w-0">
+                                    <div class="font-bold text-sm tab-title truncate">Langkawi (Dengan Island Hopping)</div>
+                                    <div id="tab-date-mod2" class="text-xs opacity-80 mt-0.5 truncate">-</div>
+                                </div>
+                            </div>
+                            <span id="tab-bal-mod2" class="text-[11px] font-bold px-2 py-0.5 rounded bg-black/20 shrink-0">-</span>
+                        </button>
+                        <!-- Tab 3 -->
+                        <button onclick="switchModule('mod3')" id="tab-mod3" class="module-tab text-left p-3.5 rounded-xl border transition-all flex items-start justify-between gap-3">
+                            <div class="flex items-start gap-3 min-w-0">
+                                <div class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm shrink-0 mt-0.5 tab-badge">3</div>
+                                <div class="min-w-0">
+                                    <div class="font-bold text-sm tab-title truncate">Kuala Lumpur & Putrajaya</div>
+                                    <div id="tab-date-mod3" class="text-xs opacity-80 mt-0.5 truncate">-</div>
+                                </div>
+                            </div>
+                            <span id="tab-bal-mod3" class="text-[11px] font-bold px-2 py-0.5 rounded bg-black/20 shrink-0">-</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Header Khusus Untuk Cetakan Rasmi -->
+        <div class="print-only max-w-5xl mx-auto pt-4 pb-4 border-b-2 border-slate-800 mb-6">
+            <div class="flex justify-between items-start gap-4">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-slate-600" id="print-ref">No. Ruj: SKW.100-12/1/1</p>
+                    <h1 class="text-xl font-bold text-slate-900 mt-1">PENYATA IMPLIKASI KEWANGAN LAWATAN SAMBIL BELAJAR</h1>
+                    <h2 class="text-sm font-semibold text-slate-700 mt-0.5" id="print-module-title">SEKOLAH KEBANGSAAN WAWASAN, 34200 PARIT BUNTAR, PERAK</h2>
+                    <p class="text-xs text-slate-600 mt-1">Tarikh Cadangan Lawatan: <span id="print-trip-date" class="font-semibold">-</span></p>
+                </div>
+                <div class="text-right text-xs text-slate-600">
+                    <p>Tarikh Cetakan: <span id="print-date"></span></p>
+                    <p class="font-semibold mt-1">Kapasiti: <span id="print-pax"></span></p>
+                    <p class="font-bold mt-1 text-slate-900">Status Dokumen: <span id="print-doc-status">Draf</span></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Kandungan Utama -->
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 fade-in">
+
+            <!-- PAPARAN MOD PERBANDINGAN 3 MODUL (TERSEMBUNYI SECARA LALAI) -->
+            <section id="compare-section" class="hidden mb-8 fade-in">
+                <div class="bg-white rounded-2xl shadow-sm border border-amber-200 overflow-hidden">
+                    <div class="bg-gradient-to-r from-amber-50 to-orange-50 px-6 py-4 border-b border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-200/80 text-amber-900 uppercase">Analisis Keputusan Pentadbiran</span>
+                            <h2 class="text-lg font-bold text-slate-900 mt-1">Perbandingan Kewangan 3 Kertas Cadangan Lawatan</h2>
+                        </div>
+                        <button onclick="toggleCompareView()" class="px-3.5 py-1.5 rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-semibold shadow-sm">
+                            <i class="fa-solid fa-xmark mr-1"></i> Tutup Perbandingan
+                        </button>
+                    </div>
+                    <div class="p-6 overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 text-xs uppercase tracking-wider border-b border-slate-200">
+                                    <th class="py-3.5 px-4 font-bold">Kriteria Kewangan</th>
+                                    <th class="py-3.5 px-4 font-bold text-indigo-900 bg-indigo-50/50">Modul 1: Langkawi (Tanpa Island Hopping)</th>
+                                    <th class="py-3.5 px-4 font-bold text-sky-900 bg-sky-50/50">Modul 2: Langkawi (Dengan Island Hopping)</th>
+                                    <th class="py-3.5 px-4 font-bold text-emerald-900 bg-emerald-50/50">Modul 3: Kuala Lumpur & Putrajaya</th>
+                                </tr>
+                            </thead>
+                            <tbody id="compare-table-body" class="divide-y divide-slate-200">
+                                <!-- Dijana secara dinamik oleh JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Ruang Kerja Modul Aktif -->
+            <div id="active-module-workspace">
+                <!-- Bar Maklumat Modul, Tarikh Boleh Diubah & Kawalan Peserta -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 mb-6 card-print">
+                    <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-5">
+                        <div class="space-y-2 flex-1 min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span id="active-module-badge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-100 text-indigo-800">MODUL 1</span>
+                                <span class="text-xs font-medium text-slate-500" id="active-module-ref">No. Ruj: SKW.100-12/1/1</span>
+                                <div class="flex items-center gap-1.5 ml-auto sm:ml-2">
+                                    <label for="select-doc-status" class="text-[11px] font-bold text-slate-500 uppercase">Status:</label>
+                                    <select id="select-doc-status" onchange="updateModuleMeta('docStatus', this.value)"
+                                        class="px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500">
+                                        <option value="Draf">Draf</option>
+                                        <option value="Disemak">Disemak</option>
+                                        <option value="Diluluskan">Diluluskan</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <h2 id="active-module-name" class="text-xl font-bold text-slate-900">Lawatan ke Pulau Langkawi (Tanpa Island Hopping)</h2>
+
+                            <!-- Tarikh Lawatan Boleh Diubah -->
+                            <div class="flex flex-col sm:flex-row sm:items-center gap-2 pt-1">
+                                <label for="input-trip-date" class="text-xs font-bold text-indigo-700 flex items-center gap-1.5 shrink-0">
+                                    <i class="fa-regular fa-calendar-check"></i> Tarikh Cadangan Lawatan (Boleh Diubah):
+                                </label>
+                                <input type="text" id="input-trip-date" onchange="updateModuleMeta('tripDate', this.value)"
+                                    placeholder="Masukkan tarikh cadangan lawatan..."
+                                    class="flex-1 max-w-xl px-3 py-1.5 bg-indigo-50/50 border border-indigo-200 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 rounded-xl text-xs font-semibold text-slate-800 outline-none transition">
+                            </div>
+                        </div>
+
+                        <!-- Parameter Peserta -->
+                        <div class="flex flex-wrap items-center gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200/70 shrink-0">
+                            <div>
+                                <label for="input-murid" class="block text-[11px] font-semibold text-slate-500 uppercase">Bil. Murid</label>
+                                <div class="flex items-center mt-1">
+                                    <input type="number" id="input-murid" min="0" max="300" onchange="updateParticipantCounts()"
+                                        class="w-20 px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-sm font-bold text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                                    <span class="text-xs text-slate-500 ml-1.5">org</span>
+                                </div>
+                            </div>
+                            <div class="h-8 w-px bg-slate-200 hidden sm:block"></div>
+                            <div>
+                                <label for="input-guru" class="block text-[11px] font-semibold text-slate-500 uppercase">Bil. Guru</label>
+                                <div class="flex items-center mt-1">
+                                    <input type="number" id="input-guru" min="0" max="100" onchange="updateParticipantCounts()"
+                                        class="w-20 px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-sm font-bold text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                                    <span class="text-xs text-slate-500 ml-1.5">org</span>
+                                </div>
+                            </div>
+                            <div class="h-8 w-px bg-slate-200 hidden sm:block"></div>
+                            <div class="px-2">
+                                <span class="block text-[11px] font-semibold text-slate-500 uppercase">Jumlah Rombongan</span>
+                                <span id="total-pax-display" class="text-lg font-extrabold text-indigo-700 mt-0.5 block">44 Orang</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SUB-NAVIGASI DALAM MODUL -->
+                    <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap gap-2 no-print">
+                        <button onclick="switchSubTab('finance')" id="subtab-finance" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm transition flex items-center gap-2">
+                            <i class="fa-solid fa-calculator"></i> 1. Anggaran Pendapatan & Perbelanjaan
+                        </button>
+                        <button onclick="switchSubTab('participants')" id="subtab-participants" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition flex items-center gap-2">
+                            <i class="fa-solid fa-users"></i> 2. Lejar Kutipan Murid & Guru (<span id="subtab-pax-badge">44</span>)
+                        </button>
+                        <button onclick="switchSubTab('itinerary')" id="subtab-itinerary" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition flex items-center gap-2">
+                            <i class="fa-solid fa-calendar-days"></i> 3. Tentatif Program & Direktori PIC
+                        </button>
+                        <button onclick="switchSubTab('tools')" id="subtab-tools" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition flex items-center gap-2">
+                            <i class="fa-solid fa-clipboard-check"></i> 4. Senarai Semak & Simulasi
+                        </button>
+                    </div>
+                </div>
+
+                <!-- SUB-PAPARAN 1: KEWANGAN UTAMA -->
+                <div id="view-finance" class="fade-in">
+                    <!-- Kad Ringkasan Kewangan (KPI Cards) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                        <!-- Jumlah Pendapatan -->
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm relative overflow-hidden card-print">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Jumlah Pendapatan</p>
+                                    <h3 id="kpi-income" class="text-2xl font-extrabold text-emerald-600 mt-1">RM 0.00</h3>
+                                </div>
+                                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg no-print">
+                                    <i class="fa-solid fa-sack-dollar"></i>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-2" id="kpi-income-sub">0 sumber dana direkodkan</p>
+                        </div>
+
+                        <!-- Jumlah Perbelanjaan -->
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm relative overflow-hidden card-print">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Jumlah Perbelanjaan</p>
+                                    <h3 id="kpi-expense" class="text-2xl font-extrabold text-rose-600 mt-1">RM 0.00</h3>
+                                </div>
+                                <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-lg no-print">
+                                    <i class="fa-solid fa-file-invoice-dollar"></i>
+                                </div>
+                            </div>
+                            <div class="mt-2.5">
+                                <div class="flex justify-between text-[11px] text-slate-500 mb-1">
+                                    <span id="kpi-expense-sub">0 item perbelanjaan</span>
+                                    <span id="kpi-burn-rate" class="font-bold text-slate-700">0% dana</span>
+                                </div>
+                                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden no-print">
+                                    <div id="kpi-burn-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Baki / Lebihan Dana -->
+                        <div id="kpi-balance-card" class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm relative overflow-hidden card-print">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Baki / Lebihan Dana</p>
+                                    <h3 id="kpi-balance" class="text-2xl font-extrabold text-indigo-600 mt-1">RM 0.00</h3>
+                                </div>
+                                <div id="kpi-balance-icon" class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg no-print">
+                                    <i class="fa-solid fa-scale-balanced"></i>
+                                </div>
+                            </div>
+                            <p class="text-xs font-medium mt-2" id="kpi-balance-status">Status Kewangan: Seimbang</p>
+                        </div>
+
+                        <!-- Purata Kos Per Kepala -->
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm relative overflow-hidden card-print">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Kos Sebenar / Peserta</p>
+                                    <h3 id="kpi-per-head" class="text-2xl font-extrabold text-slate-800 mt-1">RM 0.00</h3>
+                                </div>
+                                <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center text-lg no-print">
+                                    <i class="fa-solid fa-users-viewfinder"></i>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-2">Purata kos keseluruhan ÷ jumlah peserta</p>
+                        </div>
+                    </div>
+
+                    <!-- Bahagian Utama: Jadual Pendapatan & Perbelanjaan -->
+                    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 mb-6">
+                        <!-- Kolum Kiri (5 cols): SUMBER PENDAPATAN -->
+                        <div class="xl:col-span-5 flex flex-col gap-6">
+                            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden card-print">
+                                <div class="bg-emerald-50/80 border-b border-emerald-100 px-5 py-4 flex items-center justify-between">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-sm shadow-sm">
+                                            <i class="fa-solid fa-arrow-trend-up"></i>
+                                        </span>
+                                        <div>
+                                            <h3 class="font-bold text-slate-900 text-base">7.1 Anggaran Pendapatan</h3>
+                                            <p class="text-xs text-slate-500">Kutipan murid, guru & peruntukan sekolah</p>
+                                        </div>
+                                    </div>
+                                    <button onclick="addRow('income')" class="admin-only px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5 no-print">
+                                        <i class="fa-solid fa-plus"></i> Tambah Ruang
+                                    </button>
+                                </div>
+
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-left border-collapse">
+                                        <thead>
+                                            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                                                <th class="py-3 px-4">Sumber / Butiran</th>
+                                                <th class="py-3 px-2 text-right w-24">Kadar (RM)</th>
+                                                <th class="py-3 px-2 text-center w-20">Kuantiti</th>
+                                                <th class="py-3 px-4 text-right w-28">Jumlah (RM)</th>
+                                                <th class="py-3 px-2 text-center w-10 admin-only no-print"></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="income-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                                        <tfoot>
+                                            <tr class="bg-emerald-50/60 border-t-2 border-emerald-200 font-bold text-slate-900">
+                                                <td colspan="3" class="py-3.5 px-4 text-right text-xs uppercase tracking-wider text-emerald-900">Jumlah Pendapatan :</td>
+                                                <td id="table-total-income" class="py-3.5 px-4 text-right text-base text-emerald-700">RM 0.00</td>
+                                                <td class="admin-only no-print"></td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Visualisasi Carta Perbelanjaan -->
+                            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 no-print">
+                                <h4 class="font-bold text-slate-800 text-sm mb-3 flex items-center gap-2">
+                                    <i class="fa-solid fa-chart-pie text-indigo-600"></i> Analisis Visual Perbelanjaan Modul Ini
+                                </h4>
+                                <div class="h-56 flex items-center justify-center">
+                                    <canvas id="expenseChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Kolum Kanan (7 cols): ANGGARAN PERBELANJAAN -->
+                        <div class="xl:col-span-7">
+                            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden card-print">
+                                <div class="bg-rose-50/80 border-b border-rose-100 px-5 py-4 flex items-center justify-between">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="w-8 h-8 rounded-lg bg-rose-600 text-white flex items-center justify-center text-sm shadow-sm">
+                                            <i class="fa-solid fa-arrow-trend-down"></i>
+                                        </span>
+                                        <div>
+                                            <h3 class="font-bold text-slate-900 text-base">7.2 Anggaran Perbelanjaan</h3>
+                                            <p class="text-xs text-slate-500">Tiket lawatan, pengangkutan, makan minum & penginapan</p>
+                                        </div>
+                                    </div>
+                                    <button onclick="addRow('expense')" class="admin-only px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5 no-print">
+                                        <i class="fa-solid fa-plus"></i> Tambah Ruang
+                                    </button>
+                                </div>
+
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-left border-collapse">
+                                        <thead>
+                                            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                                                <th class="py-3 px-4">Perkara / Kategori Perbelanjaan</th>
+                                                <th class="py-3 px-2 text-right w-24">Kos Unit (RM)</th>
+                                                <th class="py-3 px-2 text-center w-20">Bil/Unit</th>
+                                                <th class="py-3 px-4 text-right w-28">Jumlah (RM)</th>
+                                                <th class="py-3 px-2 text-center w-10 admin-only no-print"></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="expense-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                                        <tfoot>
+                                            <tr class="bg-rose-50/60 border-t-2 border-rose-200 font-bold text-slate-900">
+                                                <td colspan="3" class="py-3.5 px-4 text-right text-xs uppercase tracking-wider text-rose-900">Jumlah Perbelanjaan :</td>
+                                                <td id="table-total-expense" class="py-3.5 px-4 text-right text-base text-rose-700">RM 0.00</td>
+                                                <td class="admin-only no-print"></td>
+                                            </tr>
+                                            <tr class="bg-slate-900 text-white font-bold">
+                                                <td colspan="3" class="py-3.5 px-4 text-right text-xs uppercase tracking-wider text-slate-300">Baki / Lebihan Pendapatan (Pendapatan - Perbelanjaan) :</td>
+                                                <td id="table-total-balance" class="py-3.5 px-4 text-right text-base text-emerald-400">RM 0.00</td>
+                                                <td class="admin-only no-print"></td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+
+                                <!-- Pecahan Kadar Tiket Rujukan -->
+                                <div class="p-4 bg-slate-50 border-t border-slate-200 no-print">
+                                    <details class="group">
+                                        <summary class="flex items-center justify-between cursor-pointer text-xs font-bold text-indigo-700 hover:text-indigo-900 select-none">
+                                            <span><i class="fa-solid fa-calculator mr-1.5"></i> Lihat Pecahan Kadar Tiket Individu Mengikut Tentatif Kertas Cadangan</span>
+                                            <span class="transition group-open:rotate-180"><i class="fa-solid fa-chevron-down"></i></span>
+                                        </summary>
+                                        <div id="ticket-breakdown-box" class="mt-3 pt-3 border-t border-slate-200 text-xs text-slate-600 grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                                    </details>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SUB-PAPARAN 2: LEJAR KUTIPAN MURID & GURU -->
+                <div id="view-participants" class="hidden fade-in mb-6">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                        <div class="bg-indigo-50/70 border-b border-indigo-100 px-6 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-base">Rekod Kutipan Bayaran Individu (Terasing Mengikut Modul)</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">Kemas kini nama peserta, jumlah bayaran diterima, no. resit, cetak resit & hantar WhatsApp kepada ibu bapa.</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <div class="bg-white px-3.5 py-2 rounded-xl border border-indigo-200 text-xs">
+                                    <span class="text-slate-500">Terkumpul Sebenar:</span>
+                                    <span id="ledger-collected-total" class="font-extrabold text-emerald-600 text-sm ml-1">RM 0.00</span>
+                                </div>
+                                <button onclick="copyParticipantsSummaryText()" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-semibold transition flex items-center gap-1.5" title="Salin Ringkasan Kutipan Peserta">
+                                    <i class="fa-regular fa-copy text-indigo-600"></i> Salin Senarai
+                                </button>
+                                <button onclick="sendParticipantsSummaryWhatsApp()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5" title="Hantar Ringkasan Kutipan Peserta ke WhatsApp">
+                                    <i class="fa-brands fa-whatsapp text-sm"></i> WS Senarai
+                                </button>
+                                <button onclick="markFilteredAsPaid()" class="admin-only px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5" title="Tandakan peserta yang ditapis sebagai Selesai Bayar">
+                                    <i class="fa-solid fa-check-double"></i> Selesai Ditapis
+                                </button>
+                                <button onclick="syncLedgerToIncome()" class="admin-only px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5" title="Pindahkan jumlah kutipan sebenar ini ke jadual Anggaran Pendapatan">
+                                    <i class="fa-solid fa-arrows-rotate"></i> Segerak ke Pendapatan
+                                </button>
+                                <button onclick="addParticipantRow()" class="admin-only px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-user-plus"></i> Tambah Peserta
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Bar Penapis Status & Carian Lejar -->
+                        <div class="px-6 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button onclick="setLedgerStatusFilter('all')" id="filter-status-all" class="px-2.5 py-1 rounded-lg bg-slate-800 text-white font-semibold transition">Semua</button>
+                                <button onclick="setLedgerStatusFilter('paid')" id="filter-status-paid" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-semibold transition" id="stat-paid">Selesai: 0</button>
+                                <button onclick="setLedgerStatusFilter('partial')" id="filter-status-partial" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 font-semibold transition" id="stat-partial">Deposit: 0</button>
+                                <button onclick="setLedgerStatusFilter('unpaid')" id="filter-status-unpaid" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-semibold transition" id="stat-unpaid">Belum Bayar: 0</button>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <input type="text" id="ledger-search" oninput="renderParticipantsTable()" placeholder="Cari nama / kelas / no. resit..."
+                                    class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto max-h-[540px]">
+                            <table class="w-full text-left border-collapse text-sm">
+                                <thead class="sticky top-0 bg-slate-100 z-10 shadow-sm">
+                                    <tr class="text-[11px] font-bold text-slate-600 uppercase tracking-wider border-b border-slate-200">
+                                        <th class="py-3 px-4 w-12 text-center">Bil</th>
+                                        <th class="py-3 px-4">Nama Peserta</th>
+                                        <th class="py-3 px-3 w-32">Kategori / Kelas</th>
+                                        <th class="py-3 px-3 w-28 text-right">Sasaran (RM)</th>
+                                        <th class="py-3 px-3 w-28 text-right">Dibayar (RM)</th>
+                                        <th class="py-3 px-3 w-28">No. Resit</th>
+                                        <th class="py-3 px-3 w-28 text-center">Status</th>
+                                        <th class="py-3 px-3 w-28 text-center">Resit & WS</th>
+                                        <th class="py-3 px-2 w-10 admin-only"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="participants-table-body" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SUB-PAPARAN 3: TENTATIF PROGRAM & DIREKTORI PIC -->
+                <div id="view-itinerary" class="hidden fade-in mb-6">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                        <div class="bg-slate-800 text-white px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h3 class="font-bold text-base">Jadual Tentatif Program & Direktori Pegawai Perhubungan (PIC)</h3>
+                                <p class="text-xs text-slate-300 mt-0.5">Admin boleh menambah slot aktiviti, mengemas kini kadar tiket rujukan, menyalin atau menghantar tentatif ke WhatsApp.</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                                <button onclick="copyItineraryText()" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold transition flex items-center gap-1.5">
+                                    <i class="fa-regular fa-copy"></i> Salin Tentatif
+                                </button>
+                                <button onclick="sendItineraryWhatsApp()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+                                    <i class="fa-brands fa-whatsapp text-sm"></i> WS Tentatif
+                                </button>
+                                <button onclick="addItineraryRow()" class="admin-only px-3.5 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-plus"></i> Tambah Slot Aktiviti
+                                </button>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-sm">
+                                <thead>
+                                    <tr class="bg-slate-100 border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+                                        <th class="py-3 px-4 w-24">Hari</th>
+                                        <th class="py-3 px-3 w-28">Masa</th>
+                                        <th class="py-3 px-4">Aktiviti & Lokasi</th>
+                                        <th class="py-3 px-3 w-36">Kadar Tiket</th>
+                                        <th class="py-3 px-3 w-44">Nama & No. Tel PIC</th>
+                                        <th class="py-3 px-2 w-10 admin-only"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="itinerary-table-body" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SUB-PAPARAN 4: SENARAI SEMAK DOKUMEN & KALKULATOR SENARIO PANTAS -->
+                <div id="view-tools" class="hidden fade-in mb-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- Senarai Semak Dokumen & Kelulusan -->
+                        <div class="lg:col-span-6 bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                            <div class="bg-indigo-50/70 border-b border-indigo-100 px-5 py-4 flex items-center justify-between gap-3">
+                                <div>
+                                    <h3 class="font-bold text-slate-900 text-base">Senarai Semak Dokumen & Kelulusan</h3>
+                                    <p class="text-xs text-slate-500 mt-0.5">Rekod kelengkapan dokumen lawatan bagi modul semasa</p>
+                                </div>
+                                <span id="checklist-progress-label" class="px-3 py-1 rounded-full text-xs font-extrabold bg-indigo-600 text-white">0 / 0</span>
+                            </div>
+                            <div class="p-5">
+                                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-4">
+                                    <div id="checklist-progress-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                                </div>
+                                <div id="checklist-items-container" class="space-y-2.5"></div>
+                                <div class="mt-4 pt-4 border-t border-slate-100 flex gap-2 admin-only">
+                                    <input type="text" id="new-checklist-text" placeholder="Tambah item semakan dokumen baharu..."
+                                        class="flex-1 px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs outline-none focus:ring-2 focus:ring-indigo-500">
+                                    <button onclick="addChecklistItem()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
+                                        Tambah
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Kalkulator Senario Pantas -->
+                        <div class="lg:col-span-6 bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                            <div class="bg-amber-50/80 border-b border-amber-200 px-5 py-4">
+                                <h3 class="font-bold text-slate-900 text-base">Kalkulator Senario Pantas (Simulasi)</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">Uji perubahan bilangan murid, kadar bayaran atau subsidi tambahan sebelum diterapkan</p>
+                            </div>
+                            <div class="p-5 space-y-4">
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                    <div>
+                                        <label for="sim-murid" class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Simulasi Murid</label>
+                                        <input type="number" id="sim-murid" min="0" max="300" oninput="renderScenarioSimulation()"
+                                            class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-slate-800 outline-none focus:ring-2 focus:ring-amber-500">
+                                    </div>
+                                    <div>
+                                        <label for="sim-fee" class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Kadar Murid (RM)</label>
+                                        <input type="number" id="sim-fee" min="0" step="10" oninput="renderScenarioSimulation()"
+                                            class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-slate-800 outline-none focus:ring-2 focus:ring-amber-500">
+                                    </div>
+                                    <div>
+                                        <label for="sim-subsidy" class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Subsidi / KWK (RM)</label>
+                                        <input type="number" id="sim-subsidy" min="0" step="50" oninput="renderScenarioSimulation()"
+                                            class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-slate-800 outline-none focus:ring-2 focus:ring-amber-500">
+                                    </div>
+                                </div>
+
+                                <div id="sim-result-box" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2 text-xs"></div>
+
+                                <div class="flex flex-wrap justify-end gap-2 pt-1 admin-only">
+                                    <button onclick="resetScenarioInputs()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                                        Set Semula Simulasi
+                                    </button>
+                                    <button onclick="applyScenarioToModule()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+                                        <i class="fa-solid fa-check"></i> Terapkan ke Modul Semasa
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bahagian Tandatangan Rasmi -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 card-print">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Pengesahan & Kelulusan Kertas Cadangan</h4>
+                        <span id="sign-doc-status" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Status: Draf</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 text-sm">
+                        <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/50">
+                            <p class="font-semibold text-slate-700 mb-8">Disediakan Oleh :</p>
+                            <div class="border-b border-dotted border-slate-400 w-3/4 mb-2"></div>
+                            <p class="font-bold text-slate-900">Muhammad Amsyar bin Azman</p>
+                            <p class="text-xs text-slate-600">Setiausaha / Penyelaras Lawatan</p>
+                            <p class="text-xs text-slate-600">SK Wawasan Parit Buntar</p>
+                        </div>
+                        <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/50">
+                            <p class="font-semibold text-slate-700 mb-8">Disemak & Diluluskan Oleh :</p>
+                            <div class="border-b border-dotted border-slate-400 w-3/4 mb-2"></div>
+                            <p class="font-bold text-slate-900">Tun Harmadinizwan bin Tun Harun</p>
+                            <p class="text-xs text-slate-600">Guru Besar</p>
+                            <p class="text-xs text-slate-600">SK Wawasan Parit Buntar</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400 no-print">
+            <p>e-Lawatan Kewangan Pro • SK Wawasan, 34200 Parit Buntar, Perak.</p>
+            <p class="mt-1">Semua perubahan disimpan secara automatik dalam pelayar anda (3 Modul Terasing).</p>
+        </footer>
+    </div>
+
+    <script>
+        // ============================================================================
+        // KONFIGURASI KESELAMATAN & PANGKALAN DATA LALAI (3 MODUL BERASINGAN)
+        // ============================================================================
+        const SYSTEM_PASSWORD = 'Lawatanskw2027';
+        const AUTH_SESSION_KEY = 'skw_lawatan_auth_v1';
+        const STORAGE_KEY = 'skw_lawatan_kewangan_pro_v1';
+
+        const DEFAULT_CHECKLIST = [
+            { id: 'c1', label: 'Kertas Cadangan & Implikasi Kewangan Lengkap', checked: true },
+            { id: 'c2', label: 'Borang Kebenaran Ibu Bapa / Penjaga', checked: false },
+            { id: 'c3', label: 'Borang Perisytiharan Kesihatan Peserta', checked: false },
+            { id: 'c4', label: 'Senarai Nama Murid & Guru Pengiring Disahkan', checked: false },
+            { id: 'c5', label: 'Salinan Insurans / Polisi & Permit Pengangkutan', checked: false },
+            { id: 'c6', label: 'Surat Kelulusan Rasmi PPD / JPN', checked: false }
+        ];
+
+        const DEFAULT_DATA = {
+            mod1: {
+                id: 'mod1',
+                badge: 'MODUL 1',
+                name: 'Lawatan ke Pulau Langkawi (Tanpa Island Hopping)',
+                shortTitle: 'Langkawi (Tanpa Island Hopping)',
+                ref: 'No. Ruj: SKW.100-12/1/1',
+                tripDate: '24–26 Ogos 2027 / 28–30 Ogos 2027 / 07–09 Sept 2027 (3H 2M)',
+                docStatus: 'Draf',
+                muridCount: 38,
+                guruCount: 6,
+                ticketNotes: `
+                    <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+                        <p class="font-bold text-slate-800 mb-1">Pecahan Tiket Murid (RM244.80/org):</p>
+                        <ul class="list-disc list-inside space-y-0.5 text-[11px]">
+                            <li>Feri Kuala Perlis > Kuah: RM 16.80</li>
+                            <li>Cable Car + Sky Bridge: RM 33.00</li>
+                            <li>Underwater World: RM 36.00</li>
+                            <li>Langkawi Wildlife Park: RM 33.00</li>
+                            <li>Galeria Perdana (RM2) + Makam Mahsuri (RM6): RM 8.00</li>
+                            <li>Penerbangan Firefly (LGK > PEN): RM 118.00</li>
+                        </ul>
+                    </div>
+                    <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+                        <p class="font-bold text-slate-800 mb-1">Pecahan Tiket Guru (RM295.05/org):</p>
+                        <ul class="list-disc list-inside space-y-0.5 text-[11px]">
+                            <li>Feri Kuala Perlis > Kuah: RM 22.05</li>
+                            <li>Cable Car + Sky Bridge: RM 43.00</li>
+                            <li>Underwater World: RM 47.00</li>
+                            <li>Langkawi Wildlife Park: RM 48.00</li>
+                            <li>Galeria Perdana (RM5) + Makam Mahsuri (RM12): RM 17.00</li>
+                            <li>Penerbangan Firefly (LGK > PEN): RM 118.00</li>
+                        </ul>
+                    </div>
+                `,
+                income: [
+                    { id: 'i1', desc: 'Kutipan Bayaran Murid', rate: 500.00, qty: 38, syncType: 'murid' },
+                    { id: 'i2', desc: 'Kutipan / Peruntukan Guru Pengiring', rate: 500.00, qty: 6, syncType: 'guru' },
+                    { id: 'i3', desc: 'KWK – Pelbagai (Lain-lain)', rate: 2200.00, qty: 1, syncType: 'none' }
+                ],
+                expense: [
+                    { id: 'e1', desc: 'A) Tiket Feri, Lawatan & Firefly (Murid)', rate: 244.80, qty: 38, syncType: 'murid' },
+                    { id: 'e2', desc: 'B) Tiket Feri, Lawatan & Firefly (Guru)', rate: 295.05, qty: 6, syncType: 'guru' },
+                    { id: 'e3', desc: 'C) Makan & Minum Murid (Sepanjang 3 Hari)', rate: 80.00, qty: 38, syncType: 'murid' },
+                    { id: 'e4', desc: 'D) Makan & Minum Guru (Sepanjang 3 Hari)', rate: 80.00, qty: 6, syncType: 'guru' },
+                    { id: 'e5', desc: 'E) Penginapan (2 Malam - Bilik/Unit Murid & Guru)', rate: 1200.00, qty: 2, syncType: 'none' },
+                    { id: 'e6', desc: 'F) Bas Darat (SKW–Jeti / PIA–SKW) & Bas Setempat', rate: 2357.70, qty: 1, syncType: 'none' }
+                ],
+                itinerary: [
+                    { day: 'Hari 1', time: '0700 – 1030', activity: 'Bas dari SK Wawasan ke Jeti Kuala Perlis', price: 'TBC', pic: 'Pemandu Bas: -' },
+                    { day: 'Hari 1', time: '1230 – 1400', activity: 'Feri dari Jeti Kuala Perlis ke Jeti Kuah', price: 'D: RM22.05 | K: RM16.80', pic: 'Kaunter Feri: -' },
+                    { day: 'Hari 1', time: '1500 – 1745', activity: 'Dataran Lang & Kompleks HIG (Zon Kuah)', price: 'Percuma', pic: 'Penyelaras: Cikgu Syaza' },
+                    { day: 'Hari 2', time: '0830 – 1230', activity: 'Langkawi Cable Car + Langkawi Sky Bridge', price: 'D: RM43.00 | K: RM33.00', pic: 'SkyCab PIC: -' },
+                    { day: 'Hari 2', time: '1415 – 1730', activity: 'Underwater World Langkawi & Pantai Cenang', price: 'D: RM47.00 | K: RM36.00', pic: 'UWL PIC: -' },
+                    { day: 'Hari 3', time: '0830 – 1200', activity: 'Langkawi Wildlife Park, Galeria Perdana & Makam Mahsuri', price: 'D: RM65 | K: RM41', pic: 'PIC Laluan Utara: -' },
+                    { day: 'Hari 3', time: '1835', activity: 'Penerbangan Firefly (LGK > PEN) & Bas (PIA > SKW)', price: 'RM118.00 / org', pic: 'Firefly Group Desk: -' }
+                ]
+            },
+            mod2: {
+                id: 'mod2',
+                badge: 'MODUL 2',
+                name: 'Lawatan ke Pulau Langkawi (Dengan Island Hopping)',
+                shortTitle: 'Langkawi (Dengan Island Hopping)',
+                ref: 'No. Ruj: SKW.100-12/1/1',
+                tripDate: '24–26 Ogos 2027 / 28–30 Ogos 2027 / 07–09 Sept 2027 (3H 2M)',
+                docStatus: 'Draf',
+                muridCount: 38,
+                guruCount: 6,
+                ticketNotes: `
+                    <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+                        <p class="font-bold text-slate-800 mb-1">Pecahan Tiket Murid (RM279.80/org):</p>
+                        <ul class="list-disc list-inside space-y-0.5 text-[11px]">
+                            <li>Feri (RM16.80) + Cable Car (RM33.00)</li>
+                            <li>Pakej Island Hopping (Anggaran): RM 71.00</li>
+                            <li>Wildlife Park (RM33) + Galeria (RM2) + Mahsuri (RM6)</li>
+                            <li>Penerbangan Firefly (LGK > PEN): RM 118.00</li>
+                        </ul>
+                    </div>
+                    <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+                        <p class="font-bold text-slate-800 mb-1">Pecahan Tiket Guru (RM298.05/org):</p>
+                        <ul class="list-disc list-inside space-y-0.5 text-[11px]">
+                            <li>Feri (RM22.05) + Cable Car (RM43.00)</li>
+                            <li>Pakej Island Hopping (Anggaran): RM 50.00</li>
+                            <li>Wildlife Park (RM48) + Galeria (RM5) + Mahsuri (RM12)</li>
+                            <li>Penerbangan Firefly (LGK > PEN): RM 118.00</li>
+                        </ul>
+                    </div>
+                `,
+                income: [
+                    { id: 'i1', desc: 'Kutipan Bayaran Murid', rate: 500.00, qty: 38, syncType: 'murid' },
+                    { id: 'i2', desc: 'Kutipan / Peruntukan Guru Pengiring', rate: 500.00, qty: 6, syncType: 'guru' },
+                    { id: 'i3', desc: 'KWK – Pelbagai (Lain-lain)', rate: 2200.00, qty: 1, syncType: 'none' }
+                ],
+                expense: [
+                    { id: 'e1', desc: 'A) Tiket Feri, Lawatan, Island Hopping & Firefly (Murid)', rate: 279.80, qty: 38, syncType: 'murid' },
+                    { id: 'e2', desc: 'B) Tiket Feri, Lawatan, Island Hopping & Firefly (Guru)', rate: 298.05, qty: 6, syncType: 'guru' },
+                    { id: 'e3', desc: 'C) Makan & Minum Murid (Sepanjang 3 Hari)', rate: 80.00, qty: 38, syncType: 'murid' },
+                    { id: 'e4', desc: 'D) Makan & Minum Guru (Sepanjang 3 Hari)', rate: 80.00, qty: 6, syncType: 'guru' },
+                    { id: 'e5', desc: 'E) Penginapan (2 Malam - Bilik/Unit Murid & Guru)', rate: 1200.00, qty: 2, syncType: 'none' },
+                    { id: 'e6', desc: 'F) Bas Darat (SKW–Jeti / PIA–SKW) & Bas Setempat', rate: 1939.70, qty: 1, syncType: 'none' }
+                ],
+                itinerary: [
+                    { day: 'Hari 1', time: '0700 – 1030', activity: 'Bas dari SK Wawasan ke Jeti Kuala Perlis', price: 'TBC', pic: 'Pemandu Bas: -' },
+                    { day: 'Hari 1', time: '1230 – 1400', activity: 'Feri dari Jeti Kuala Perlis ke Jeti Kuah', price: 'D: RM22.05 | K: RM16.80', pic: 'Kaunter Feri: -' },
+                    { day: 'Hari 1', time: '1515 – 1745', activity: 'Lawatan ke Dataran Lang & Kompleks HIG', price: 'Percuma', pic: 'Penyelaras: Cikgu Syaza' },
+                    { day: 'Hari 2', time: '0815 – 1230', activity: 'Aktiviti Island Hopping (Tasik Dayang Bunting / Beras Basah)', price: 'K: RM71 | D: RM50', pic: 'Pengusaha Bot: -' },
+                    { day: 'Hari 2', time: '1415 – 1715', activity: 'Langkawi Cable Car + Langkawi Sky Bridge', price: 'D: RM43.00 | K: RM33.00', pic: 'SkyCab PIC: -' },
+                    { day: 'Hari 3', time: '0845 – 1500', activity: 'Wildlife Park, Galeria Perdana & Makam Mahsuri', price: 'D: RM65 | K: RM41', pic: 'PIC Laluan Utara: -' },
+                    { day: 'Hari 3', time: '1835', activity: 'Penerbangan Firefly (LGK > PEN) & Bas (PIA > SKW)', price: 'RM118.00 / org', pic: 'Firefly Group Desk: -' }
+                ]
+            },
+            mod3: {
+                id: 'mod3',
+                badge: 'MODUL 3',
+                name: 'Lawatan Sambil Belajar ke Kuala Lumpur & Putrajaya',
+                shortTitle: 'Kuala Lumpur & Putrajaya',
+                ref: 'No. Ruj: SKW.100-12/1/1',
+                tripDate: '24–26 Ogos 2027 ATAU 07–09 Sept 2027 (3H 2M)',
+                docStatus: 'Draf',
+                muridCount: 38,
+                guruCount: 6,
+                ticketNotes: `
+                    <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+                        <p class="font-bold text-slate-800 mb-1">Pecahan Tiket & Aktiviti Murid (RM147.00/org):</p>
+                        <ul class="list-disc list-inside space-y-0.5 text-[11px]">
+                            <li>Tiket Tren ETS Pergi & Balik (RM50 x 2): RM 100.00</li>
+                            <li>KL Hop-On Hop-Off Night Tour: RM 20.00</li>
+                            <li>Planetarium Negara: RM 3.00</li>
+                            <li>Petrosains Suria KLCC: RM 24.00</li>
+                        </ul>
+                    </div>
+                    <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+                        <p class="font-bold text-slate-800 mb-1">Pecahan Tiket & Aktiviti Guru (RM287.00/org):</p>
+                        <ul class="list-disc list-inside space-y-0.5 text-[11px]">
+                            <li>Tiket Tren ETS Pergi & Balik (RM100 x 2): RM 200.00</li>
+                            <li>KL Hop-On Hop-Off Night Tour: RM 40.00</li>
+                            <li>Planetarium Negara: RM 6.00</li>
+                            <li>Petrosains Suria KLCC: RM 41.00</li>
+                        </ul>
+                    </div>
+                `,
+                income: [
+                    { id: 'i1', desc: 'Kutipan Bayaran Murid', rate: 500.00, qty: 38, syncType: 'murid' },
+                    { id: 'i2', desc: 'Kutipan / Peruntukan Guru Pengiring', rate: 500.00, qty: 6, syncType: 'guru' },
+                    { id: 'i3', desc: 'KWK – Pelbagai (Lain-lain)', rate: 2000.00, qty: 1, syncType: 'none' }
+                ],
+                expense: [
+                    { id: 'e1', desc: 'A) Tiket ETS (2 Hala), Hop-On, Planetarium & Petrosains (Murid)', rate: 147.00, qty: 38, syncType: 'murid' },
+                    { id: 'e2', desc: 'B) Tiket ETS (2 Hala), Hop-On, Planetarium & Petrosains (Guru)', rate: 287.00, qty: 6, syncType: 'guru' },
+                    { id: 'e3', desc: 'C) Makan & Minum Murid (Sarapan RM5, T/Hari RM10, Malam RM10 x 3H)', rate: 75.00, qty: 38, syncType: 'murid' },
+                    { id: 'e4', desc: 'D) Makan & Minum Guru (RM25/hari x 3 Hari)', rate: 75.00, qty: 6, syncType: 'guru' },
+                    { id: 'e5', desc: 'E) Penginapan di Kuala Lumpur (2 Malam)', rate: 1080.00, qty: 2, syncType: 'none' },
+                    { id: 'e6', desc: 'F) Pengangkutan Bas Sewa Setempat & Tiket MRT', rate: 2200.00, qty: 1, syncType: 'none' },
+                    { id: 'e7', desc: 'G) Kecemasan & Kontingensi', rate: 588.00, qty: 1, syncType: 'none' }
+                ],
+                itinerary: [
+                    { day: 'Hari 1', time: '0728 – 1105', activity: 'Tren ETS dari KTM Parit Buntar ke KL Sentral', price: 'D: RM100 | K: RM50', pic: 'KTMB Group: -' },
+                    { day: 'Hari 1', time: '1330 – 1545', activity: 'Masjid Putra & Dataran Putra, Putrajaya', price: 'Percuma', pic: 'Bas Sewa KL: -' },
+                    { day: 'Hari 1', time: '2000 – 2200', activity: 'Bas KL Hop-On Hop-Off (City of Lights Night Tour)', price: 'D: RM40 | K: RM20', pic: 'Stop 01 Sg Wang: -' },
+                    { day: 'Hari 2', time: '0830 – 1145', activity: 'Lawatan Rasmi Parlimen Malaysia', price: 'Percuma (Kelulusan)', pic: 'Pegawai Parlimen: -' },
+                    { day: 'Hari 2', time: '1415 – 1730', activity: 'Planetarium Negara, Muzium Negara & MRT Laluan Kajang', price: 'D: RM6 | K: RM3 + MRT', pic: 'Penyelaras: Cikgu Amsyar' },
+                    { day: 'Hari 3', time: '0915 – 1215', activity: 'Petrosains Suria KLCC & Masjid Wilayah Persekutuan', price: 'D: RM41 | K: RM24', pic: 'Petrosains PIC: -' },
+                    { day: 'Hari 3', time: '2015 – 2350', activity: 'Tren ETS dari KL Sentral pulang ke KTM Parit Buntar', price: 'D: RM100 | K: RM50', pic: 'KTMB Group: -' }
+                ]
+            }
+        };
+
+        function generateDefaultParticipants(muridCount, guruCount) {
+            const list = [];
+            const defaultGurus = [
+                'Tun Harmadinizwan bin Tun Harun (Guru Besar)',
+                'Mohamad Nazri bin Musa (PK)',
+                'Muhammad Amsyar bin Azman (Setiausaha)',
+                'Syaza Syafiqah binti Mohamad Azhar (Penyelaras)',
+                'Mohamad Rizal bin Busu (AJK)',
+                'Norhayati binti Che Hasan (AJK)'
+            ];
+            for (let g = 0; g < guruCount; g++) {
+                list.push({
+                    id: 'g_' + (g + 1),
+                    name: defaultGurus[g] || `Guru Pengiring ${g + 1}`,
+                    role: 'Guru Pengiring',
+                    target: 500,
+                    paid: 500,
+                    receipt: `RES-G0${g + 1}`,
+                    parentPhone: ''
+                });
+            }
+            for (let m = 1; m <= muridCount; m++) {
+                list.push({
+                    id: 'm_' + m,
+                    name: `Murid Tahap 2 - Peserta #${m.toString().padStart(2, '0')}`,
+                    role: m <= 19 ? 'Tahun 6' : 'Tahun 5',
+                    target: 500,
+                    paid: 0,
+                    receipt: '-',
+                    parentPhone: ''
+                });
+            }
+            return list;
+        }
+
+        // ============================================================================
+        // STATE PENGURUSAN SISTEM
+        // ============================================================================
+        let appState = {
+            isAuthenticated: false,
+            currentModule: 'mod1',
+            currentSubTab: 'finance',
+            ledgerStatusFilter: 'all',
+            isCompareMode: false,
+            isAdmin: true,
+            modules: {}
+        };
+        let expenseChartInstance = null;
+        let activeReceiptParticipantIndex = null;
+
+        // ============================================================================
+        // LOG MASUK KATA LALUAN & KUNCI SISTEM
+        // ============================================================================
+        function checkAuthSession() {
+            const isSessionAuthed = sessionStorage.getItem(AUTH_SESSION_KEY) === '1';
+            const isLocalAuthed = localStorage.getItem(AUTH_SESSION_KEY) === '1';
+            if (isSessionAuthed || isLocalAuthed) {
+                appState.isAuthenticated = true;
+                unlockAppUI();
+            } else {
+                appState.isAuthenticated = false;
+                document.getElementById('login-gate').classList.remove('hidden');
+                document.getElementById('app-shell').classList.add('hidden');
+                setTimeout(() => document.getElementById('login-password')?.focus(), 50);
+            }
+        }
+
+        function handleLoginSubmit(event) {
+            event.preventDefault();
+            const inputEl = document.getElementById('login-password');
+            const errEl = document.getElementById('login-error');
+            const rememberEl = document.getElementById('login-remember');
+            const entered = (inputEl.value || '').trim();
+
+            if (entered === SYSTEM_PASSWORD) {
+                errEl.classList.add('hidden');
+                appState.isAuthenticated = true;
+                sessionStorage.setItem(AUTH_SESSION_KEY, '1');
+                if (rememberEl.checked) {
+                    localStorage.setItem(AUTH_SESSION_KEY, '1');
+                }
+                inputEl.value = '';
+                unlockAppUI();
+                showToast('Log masuk berjaya. Selamat datang ke e-Lawatan Kewangan Pro!');
+            } else {
+                errEl.classList.remove('hidden');
+                inputEl.focus();
+                inputEl.select();
+            }
+        }
+
+        function togglePasswordVisibility() {
+            const inputEl = document.getElementById('login-password');
+            const iconEl = document.getElementById('login-eye-icon');
+            if (inputEl.type === 'password') {
+                inputEl.type = 'text';
+                iconEl.className = 'fa-regular fa-eye-slash';
+            } else {
+                inputEl.type = 'password';
+                iconEl.className = 'fa-regular fa-eye';
+            }
+        }
+
+        function lockSystem() {
+            sessionStorage.removeItem(AUTH_SESSION_KEY);
+            localStorage.removeItem(AUTH_SESSION_KEY);
+            appState.isAuthenticated = false;
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('login-gate').classList.remove('hidden');
+            document.getElementById('login-password').value = '';
+            document.getElementById('login-error').classList.add('hidden');
+            setTimeout(() => document.getElementById('login-password')?.focus(), 50);
+        }
+
+        function unlockAppUI() {
+            document.getElementById('login-gate').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+            initAppData();
+        }
+
+        // ============================================================================
+        // INISIALISASI & PENYIMPANAN DATA
+        // ============================================================================
+        function initAppData() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    appState.modules = parsed.modules || JSON.parse(JSON.stringify(DEFAULT_DATA));
+                    appState.currentModule = parsed.currentModule || 'mod1';
+                } else {
+                    appState.modules = JSON.parse(JSON.stringify(DEFAULT_DATA));
+                }
+            } catch (e) {
+                console.error("Ralat memuatkan data:", e);
+                appState.modules = JSON.parse(JSON.stringify(DEFAULT_DATA));
+            }
+
+            ['mod1', 'mod2', 'mod3'].forEach(modKey => {
+                const fallbackMod = DEFAULT_DATA[modKey];
+                const m = appState.modules[modKey] || JSON.parse(JSON.stringify(fallbackMod));
+                appState.modules[modKey] = m;
+
+                if (!m.tripDate) m.tripDate = fallbackMod.tripDate;
+                if (!m.docStatus) m.docStatus = 'Draf';
+                if (!Array.isArray(m.income)) m.income = JSON.parse(JSON.stringify(fallbackMod.income));
+                if (!Array.isArray(m.expense)) m.expense = JSON.parse(JSON.stringify(fallbackMod.expense));
+                if (!Array.isArray(m.participants)) {
+                    m.participants = generateDefaultParticipants(m.muridCount || 38, m.guruCount || 6);
+                }
+                if (!Array.isArray(m.itinerary)) {
+                    m.itinerary = JSON.parse(JSON.stringify(fallbackMod.itinerary));
+                }
+                if (!Array.isArray(m.checklist)) {
+                    m.checklist = JSON.parse(JSON.stringify(DEFAULT_CHECKLIST));
+                }
+            });
+
+            const now = new Date();
+            document.getElementById('print-date').textContent = now.toLocaleDateString('ms-MY', {
+                day: '2-digit', month: 'long', year: 'numeric'
+            });
+
+            renderAll();
+            resetScenarioInputs();
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    currentModule: appState.currentModule,
+                    modules: appState.modules
+                }));
+            } catch (e) {
+                console.error("Gagal menyimpan data:", e);
+                showToast('Amaran: Ruang simpanan pelayar penuh atau disekat.', 'warning');
+            }
+        }
+
+        function formatRM(num) {
+            const val = parseFloat(num) || 0;
+            return 'RM ' + val.toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+
+            const colors = type === 'success'
+                ? 'bg-slate-900 text-white border-emerald-500'
+                : type === 'warning'
+                ? 'bg-amber-950 text-white border-amber-400'
+                : 'bg-rose-950 text-white border-rose-400';
+
+            const icon = type === 'success'
+                ? '<i class="fa-solid fa-circle-check text-emerald-400"></i>'
+                : type === 'warning'
+                ? '<i class="fa-solid fa-triangle-exclamation text-amber-400"></i>'
+                : '<i class="fa-solid fa-circle-xmark text-rose-400"></i>';
+
+            toast.className = `flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border-l-4 text-xs font-medium transition-all transform translate-y-2 opacity-0 ${colors}`;
+            toast.innerHTML = `${icon} <span>${escapeHtml(message)}</span>`;
+
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function showConfirmModal(title, message, onConfirm) {
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            const confirmBtn = document.getElementById('modal-confirm');
+            const cancelBtn = document.getElementById('modal-cancel');
+
+            const cleanup = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                confirmBtn.onclick = null;
+                cancelBtn.onclick = null;
+            };
+
+            cancelBtn.onclick = cleanup;
+            confirmBtn.onclick = () => {
+                cleanup();
+                if (typeof onConfirm === 'function') onConfirm();
+            };
+        }
+
+        // ============================================================================
+        // KAWALAN MODUL, ADMIN & SUB-TAB
+        // ============================================================================
+        function switchModule(modId) {
+            if (!appState.modules[modId]) return;
+            appState.currentModule = modId;
+            if (appState.isCompareMode) {
+                appState.isCompareMode = false;
+                document.getElementById('compare-section').classList.add('hidden');
+                document.getElementById('active-module-workspace').classList.remove('hidden');
+            }
+            saveState();
+            renderAll();
+            resetScenarioInputs();
+            showToast(`Bertukar ke ${appState.modules[modId].badge}: ${appState.modules[modId].shortTitle}`);
+        }
+
+        function switchSubTab(tabName) {
+            appState.currentSubTab = tabName;
+            ['finance', 'participants', 'itinerary', 'tools'].forEach(t => {
+                const btn = document.getElementById('subtab-' + t);
+                const view = document.getElementById('view-' + t);
+                if (!btn || !view) return;
+                if (t === tabName) {
+                    btn.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm transition flex items-center gap-2';
+                    view.classList.remove('hidden');
+                } else {
+                    btn.className = 'px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition flex items-center gap-2';
+                    view.classList.add('hidden');
+                }
+            });
+            if (tabName === 'participants') renderParticipantsTable();
+            if (tabName === 'itinerary') renderItineraryTable();
+            if (tabName === 'tools') {
+                renderChecklist();
+                renderScenarioSimulation();
+            }
+        }
+
+        function toggleAdminMode() {
+            appState.isAdmin = !appState.isAdmin;
+            const btn = document.getElementById('toggle-admin-btn');
+            if (appState.isAdmin) {
+                btn.textContent = 'AKTIF';
+                btn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500 text-white shadow transition';
+                showToast('Mod Admin diaktifkan (Boleh edit, tambah & padam).');
+            } else {
+                btn.textContent = 'LIHAT SAHAJA';
+                btn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-600 text-slate-200 transition';
+                showToast('Mod Lihat Sahaja diaktifkan.', 'warning');
+            }
+            renderAll();
+        }
+
+        function updateModuleMeta(field, val) {
+            const mod = appState.modules[appState.currentModule];
+            if (!mod) return;
+            mod[field] = val;
+            saveState();
+            renderAll();
+            showToast(field === 'tripDate' ? 'Tarikh cadangan lawatan dikemas kini.' : `Status dokumen diubah kepada "${val}".`);
+        }
+
+        function toggleCompareView() {
+            appState.isCompareMode = !appState.isCompareMode;
+            const compareSec = document.getElementById('compare-section');
+            const workspace = document.getElementById('active-module-workspace');
+            if (appState.isCompareMode) {
+                renderCompareTable();
+                compareSec.classList.remove('hidden');
+                workspace.classList.add('hidden');
+            } else {
+                compareSec.classList.add('hidden');
+                workspace.classList.remove('hidden');
+            }
+        }
+
+        function renderCompareTable() {
+            const tbody = document.getElementById('compare-table-body');
+            const stats = ['mod1', 'mod2', 'mod3'].map(id => {
+                const m = appState.modules[id];
+                const inc = m.income.reduce((s, x) => s + ((parseFloat(x.rate) || 0) * (parseFloat(x.qty) || 0)), 0);
+                const exp = m.expense.reduce((s, x) => s + ((parseFloat(x.rate) || 0) * (parseFloat(x.qty) || 0)), 0);
+                const bal = inc - exp;
+                const pax = ((parseInt(m.muridCount) || 0) + (parseInt(m.guruCount) || 0)) || 1;
+                return { m, inc, exp, bal, perHead: exp / pax, pax };
+            });
+
+            tbody.innerHTML = `
+                <tr>
+                    <td class="py-3 px-4 font-semibold text-slate-700">Tarikh Cadangan</td>
+                    ${stats.map(s => `<td class="py-3 px-4 text-xs font-medium text-slate-700">${escapeHtml(s.m.tripDate || '-')}</td>`).join('')}
+                </tr>
+                <tr>
+                    <td class="py-3 px-4 font-semibold text-slate-700">Jumlah Peserta (Murid + Guru)</td>
+                    ${stats.map(s => `<td class="py-3 px-4 font-medium">${s.m.muridCount} Murid + ${s.m.guruCount} Guru (${s.pax} org)</td>`).join('')}
+                </tr>
+                <tr>
+                    <td class="py-3 px-4 font-semibold text-slate-700">Anggaran Jumlah Pendapatan</td>
+                    ${stats.map(s => `<td class="py-3 px-4 font-bold text-emerald-600">${formatRM(s.inc)}</td>`).join('')}
+                </tr>
+                <tr>
+                    <td class="py-3 px-4 font-semibold text-slate-700">Anggaran Jumlah Perbelanjaan</td>
+                    ${stats.map(s => `<td class="py-3 px-4 font-bold text-rose-600">${formatRM(s.exp)}</td>`).join('')}
+                </tr>
+                <tr class="bg-slate-50">
+                    <td class="py-3.5 px-4 font-bold text-slate-900">Baki / Lebihan Dana</td>
+                    ${stats.map(s => `<td class="py-3.5 px-4 font-extrabold text-base ${s.bal >= 0 ? 'text-indigo-700' : 'text-rose-600'}">${formatRM(s.bal)}</td>`).join('')}
+                </tr>
+                <tr>
+                    <td class="py-3 px-4 font-semibold text-slate-700">Purata Kos Sebenar / Peserta</td>
+                    ${stats.map(s => `<td class="py-3 px-4 font-semibold text-slate-800">${formatRM(s.perHead)}</td>`).join('')}
+                </tr>
+                <tr>
+                    <td class="py-3 px-4 font-semibold text-slate-700">Tindakan Pantas</td>
+                    ${stats.map(s => `<td class="py-3 px-4"><button onclick="switchModule('${s.m.id}')" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Buka ${s.m.badge}</button></td>`).join('')}
+                </tr>
+            `;
+        }
+
+        // ============================================================================
+        // FUNGSI LEJAR PESERTA (MURID & GURU)
+        // ============================================================================
+        function getParticipantStatus(p) {
+            const target = parseFloat(p.target) || 0;
+            const paid = parseFloat(p.paid) || 0;
+            if (paid >= target && target > 0) return 'paid';
+            if (paid > 0) return 'partial';
+            return 'unpaid';
+        }
+
+        function setLedgerStatusFilter(status) {
+            appState.ledgerStatusFilter = status;
+            ['all', 'paid', 'partial', 'unpaid'].forEach(st => {
+                const btn = document.getElementById('filter-status-' + st);
+                if (!btn) return;
+                if (st === status) {
+                    btn.classList.add('ring-2', 'ring-indigo-500');
+                } else {
+                    btn.classList.remove('ring-2', 'ring-indigo-500');
+                }
+            });
+            renderParticipantsTable();
+        }
+
+        function renderParticipantsTable() {
+            const mod = appState.modules[appState.currentModule];
+            const tbody = document.getElementById('participants-table-body');
+            const query = (document.getElementById('ledger-search')?.value || '').toLowerCase().trim();
+
+            let totalCollected = 0;
+            let countPaid = 0, countPartial = 0, countUnpaid = 0;
+
+            mod.participants.forEach(p => {
+                totalCollected += (parseFloat(p.paid) || 0);
+                const st = getParticipantStatus(p);
+                if (st === 'paid') countPaid++;
+                else if (st === 'partial') countPartial++;
+                else countUnpaid++;
+            });
+
+            document.getElementById('ledger-collected-total').textContent = formatRM(totalCollected);
+            document.getElementById('filter-status-paid').textContent = `Selesai: ${countPaid}`;
+            document.getElementById('filter-status-partial').textContent = `Deposit: ${countPartial}`;
+            document.getElementById('filter-status-unpaid').textContent = `Belum Bayar: ${countUnpaid}`;
+            document.getElementById('subtab-pax-badge').textContent = mod.participants.length;
+
+            tbody.innerHTML = '';
+            mod.participants.forEach((p, idx) => {
+                const st = getParticipantStatus(p);
+                if (appState.ledgerStatusFilter !== 'all' && st !== appState.ledgerStatusFilter) return;
+                if (query &&
+                    !String(p.name || '').toLowerCase().includes(query) &&
+                    !String(p.role || '').toLowerCase().includes(query) &&
+                    !String(p.receipt || '').toLowerCase().includes(query)) return;
+
+                let statusBadge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">Belum Bayar</span>';
+                if (st === 'paid') {
+                    statusBadge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">Selesai</span>';
+                } else if (st === 'partial') {
+                    statusBadge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700">Deposit</span>';
+                }
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 transition';
+                tr.innerHTML = `
+                    <td class="py-2 px-4 text-center text-xs font-semibold text-slate-500">${idx + 1}</td>
+                    <td class="py-2 px-4">
+                        <input type="text" value="${escapeHtml(p.name)}" ${!appState.isAdmin ? 'disabled' : ''}
+                            onchange="updateParticipantField(${idx}, 'name', this.value)"
+                            class="w-full bg-transparent font-medium text-slate-800 focus:bg-white focus:ring-2 focus:ring-indigo-500 rounded px-2 py-1 outline-none">
+                    </td>
+                    <td class="py-2 px-3">
+                        <input type="text" value="${escapeHtml(p.role)}" ${!appState.isAdmin ? 'disabled' : ''}
+                            onchange="updateParticipantField(${idx}, 'role', this.value)"
+                            class="w-full bg-slate-50 border border-slate-200 rounded px-2 py-1 text-xs text-slate-700 outline-none">
+                    </td>
+                    <td class="py-2 px-3">
+                        <input type="number" step="10" min="0" value="${p.target}" ${!appState.isAdmin ? 'disabled' : ''}
+                            onchange="updateParticipantField(${idx}, 'target', this.value)"
+                            class="w-full text-right bg-slate-50 border border-slate-200 rounded px-2 py-1 text-xs font-medium outline-none">
+                    </td>
+                    <td class="py-2 px-3">
+                        <input type="number" step="10" min="0" value="${p.paid}" ${!appState.isAdmin ? 'disabled' : ''}
+                            onchange="updateParticipantField(${idx}, 'paid', this.value)"
+                            class="w-full text-right bg-white border border-indigo-200 focus:ring-2 focus:ring-indigo-500 rounded px-2 py-1 text-xs font-bold text-indigo-700 outline-none">
+                    </td>
+                    <td class="py-2 px-3">
+                        <input type="text" value="${escapeHtml(p.receipt)}" ${!appState.isAdmin ? 'disabled' : ''}
+                            onchange="updateParticipantField(${idx}, 'receipt', this.value)"
+                            class="w-full bg-slate-50 border border-slate-200 rounded px-2 py-1 text-xs text-slate-600 outline-none">
+                    </td>
+                    <td class="py-2 px-3 text-center">${statusBadge}</td>
+                    <td class="py-2 px-3 text-center whitespace-nowrap">
+                        <button onclick="openReceiptModal(${idx})" class="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition mr-1" title="Buka / Cetak Resit">
+                            <i class="fa-solid fa-receipt"></i>
+                        </button>
+                        <button onclick="openReceiptModal(${idx}); setTimeout(sendReceiptWhatsApp, 60);" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition" title="Hantar Resit ke WhatsApp Ibu Bapa">
+                            <i class="fa-brands fa-whatsapp"></i>
+                        </button>
+                    </td>
+                    <td class="py-2 px-2 text-center admin-only" style="${!appState.isAdmin ? 'display:none' : ''}">
+                        <button onclick="deleteParticipantRow(${idx})" class="w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Padam peserta">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function updateParticipantField(idx, field, val) {
+            const mod = appState.modules[appState.currentModule];
+            if (!mod.participants[idx]) return;
+            if (field === 'target' || field === 'paid') {
+                mod.participants[idx][field] = Math.max(0, parseFloat(val) || 0);
+            } else {
+                mod.participants[idx][field] = val;
+            }
+            saveState();
+            renderParticipantsTable();
+        }
+
+        function markFilteredAsPaid() {
+            if (!appState.isAdmin) return;
+            const mod = appState.modules[appState.currentModule];
+            const query = (document.getElementById('ledger-search')?.value || '').toLowerCase().trim();
+            let updated = 0;
+
+            mod.participants.forEach((p, idx) => {
+                const st = getParticipantStatus(p);
+                const matchStatus = appState.ledgerStatusFilter === 'all' || st === appState.ledgerStatusFilter;
+                const matchQuery = !query ||
+                    String(p.name || '').toLowerCase().includes(query) ||
+                    String(p.role || '').toLowerCase().includes(query) ||
+                    String(p.receipt || '').toLowerCase().includes(query);
+
+                if (matchStatus && matchQuery) {
+                    p.paid = parseFloat(p.target) || 0;
+                    if (!p.receipt || p.receipt === '-') {
+                        p.receipt = `RES-${(idx + 1).toString().padStart(3, '0')}`;
+                    }
+                    updated++;
+                }
+            });
+
+            saveState();
+            renderParticipantsTable();
+            showToast(`${updated} rekod peserta ditandakan Selesai Bayar.`);
+        }
+
+        function addParticipantRow() {
+            if (!appState.isAdmin) return;
+            const mod = appState.modules[appState.currentModule];
+            mod.participants.push({
+                id: 'p_' + Date.now(),
+                name: 'Peserta Tambahan Baharu',
+                role: 'Tahun 6',
+                target: 500,
+                paid: 0,
+                receipt: '-',
+                parentPhone: ''
+            });
+            saveState();
+            renderParticipantsTable();
+            showToast('Ruang peserta baharu ditambah ke dalam lejar.');
+        }
+
+        function deleteParticipantRow(idx) {
+            if (!appState.isAdmin) return;
+            const mod = appState.modules[appState.currentModule];
+            mod.participants.splice(idx, 1);
+            saveState();
+            renderParticipantsTable();
+            showToast('Peserta dipadam daripada lejar.', 'warning');
+        }
+
+        function syncLedgerToIncome() {
+            if (!appState.isAdmin) return;
+            const mod = appState.modules[appState.currentModule];
+            const muridPaid = mod.participants
+                .filter(p => !String(p.role || '').toLowerCase().includes('guru'))
+                .reduce((s, p) => s + (parseFloat(p.paid) || 0), 0);
+            const guruPaid = mod.participants
+                .filter(p => String(p.role || '').toLowerCase().includes('guru'))
+                .reduce((s, p) => s + (parseFloat(p.paid) || 0), 0);
+
+            if (mod.income[0]) {
+                mod.income[0].desc = 'Kutipan Sebenar Murid (Segerak Lejar)';
+                mod.income[0].rate = muridPaid;
+                mod.income[0].qty = 1;
+                mod.income[0].syncType = 'none';
+            }
+            if (mod.income[1]) {
+                mod.income[1].desc = 'Kutipan Sebenar Guru (Segerak Lejar)';
+                mod.income[1].rate = guruPaid;
+                mod.income[1].qty = 1;
+                mod.income[1].syncType = 'none';
+            }
+            saveState();
+            renderAll();
+            switchSubTab('finance');
+            showToast('Jumlah kutipan lejar berjaya disegerakkan ke Anggaran Pendapatan!');
+        }
+
+        // ============================================================================
+        // FUNGSI TENTATIF & DIREKTORI PIC
+        // ============================================================================
+        function renderItineraryTable() {
+            const mod = appState.modules[appState.currentModule];
+            const tbody = document.getElementById('itinerary-table-body');
+            tbody.innerHTML = '';
+
+            mod.itinerary.forEach((item, idx) => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 transition';
+                tr.innerHTML = `
+                    <td class="py-2.5 px-4">
+                        <input type="text" value="${escapeHtml(item.day)}" ${!appState.isAdmin ? 'disabled' : ''}
+                            onchange="updateItineraryField(${idx}, 'day', this.value)"
+                            class="w-full font-bold text-indigo-700 bg-indigo-50/70 rounded px-2 py-1 text-xs outline-none">
+                    </td>
+                    <td class="py-2.5 px-3">
+                        <input type="text" value="${escapeHtml(item.time)}" ${!appState.isAdmin ? 'disabled' : ''}
+                            onchange="updateItineraryField(${idx}, 'time', this.value)"
+                            class="w-full font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded px-2 py-1 text-xs outline-none">
+                    </td>
+                    <td class="py-2.5 px-4">
+                        <input type="text" value="${escapeHtml(item.activity)}" ${!appState.isAdmin ? 'disabled' : ''}
+                            onchange="updateItineraryField(${idx}, 'activity', this.value)"
+                            class="w-full font-medium text-slate-800 bg-transparent focus:bg-white focus:ring-2 focus:ring-indigo-500 rounded px-2 py-1 outline-none">
+                    </td>
+                    <td class="py-2.5 px-3">
+                        <input type="text" value="${escapeHtml(item.price)}" ${!appState.isAdmin ? 'disabled' : ''}
+                            onchange="updateItineraryField(${idx}, 'price', this.value)"
+                            class="w-full text-slate-600 bg-slate-50 border border-slate-200 rounded px-2 py-1 text-xs outline-none">
+                    </td>
+                    <td class="py-2.5 px-3">
+                        <input type="text" value="${escapeHtml(item.pic)}" ${!appState.isAdmin ? 'disabled' : ''}
+                            onchange="updateItineraryField(${idx}, 'pic', this.value)"
+                            class="w-full text-emerald-800 font-medium bg-emerald-50/60 border border-emerald-200 rounded px-2 py-1 text-xs outline-none">
+                    </td>
+                    <td class="py-2.5 px-2 text-center admin-only" style="${!appState.isAdmin ? 'display:none' : ''}">
+                        <button onclick="deleteItineraryRow(${idx})" class="w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Padam slot">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function updateItineraryField(idx, field, val) {
+            const mod = appState.modules[appState.currentModule];
+            if (mod.itinerary[idx]) {
+                mod.itinerary[idx][field] = val;
+                saveState();
+            }
+        }
+
+        function addItineraryRow() {
+            if (!appState.isAdmin) return;
+            const mod = appState.modules[appState.currentModule];
+            mod.itinerary.push({
+                day: 'Hari 1',
+                time: '0000 – 0000',
+                activity: 'Slot Aktiviti Lawatan Baharu',
+                price: 'TBC',
+                pic: 'Nama & Tel PIC: -'
+            });
+            saveState();
+            renderItineraryTable();
+            showToast('Slot tentatif baharu ditambah.');
+        }
+
+        function deleteItineraryRow(idx) {
+            if (!appState.isAdmin) return;
+            const mod = appState.modules[appState.currentModule];
+            mod.itinerary.splice(idx, 1);
+            saveState();
+            renderItineraryTable();
+            showToast('Slot tentatif dipadam.', 'warning');
+        }
+
+        // ============================================================================
+        // SENARAI SEMAK DOKUMEN & KALKULATOR SENARIO PANTAS
+        // ============================================================================
+        function renderChecklist() {
+            const mod = appState.modules[appState.currentModule];
+            const container = document.getElementById('checklist-items-container');
+            const list = mod.checklist || [];
+            const doneCount = list.filter(item => item.checked).length;
+            const pct = list.length > 0 ? Math.round((doneCount / list.length) * 100) : 0;
+
+            document.getElementById('checklist-progress-label').textContent = `${doneCount} / ${list.length} (${pct}%)`;
+            document.getElementById('checklist-progress-bar').style.width = `${pct}%`;
+
+            container.innerHTML = '';
+            list.forEach((item, idx) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200/80 bg-slate-50/50 text-xs';
+                row.innerHTML = `
+                    <label class="flex items-center gap-2.5 cursor-pointer flex-1 select-none">
+                        <input type="checkbox" ${item.checked ? 'checked' : ''} ${!appState.isAdmin ? 'disabled' : ''}
+                            onchange="toggleChecklistItem(${idx})"
+                            class="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                        <span class="${item.checked ? 'line-through text-slate-400 font-medium' : 'text-slate-800 font-semibold'}">${escapeHtml(item.label)}</span>
+                    </label>
+                    <button onclick="deleteChecklistItem(${idx})" class="admin-only text-slate-400 hover:text-rose-600 px-1.5 py-1 rounded transition" style="${!appState.isAdmin ? 'display:none' : ''}" title="Padam">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        function toggleChecklistItem(idx) {
+            const mod = appState.modules[appState.currentModule];
+            if (!mod.checklist[idx]) return;
+            mod.checklist[idx].checked = !mod.checklist[idx].checked;
+            saveState();
+            renderChecklist();
+        }
+
+        function addChecklistItem() {
+            if (!appState.isAdmin) return;
+            const input = document.getElementById('new-checklist-text');
+            const text = (input.value || '').trim();
+            if (!text) return;
+            const mod = appState.modules[appState.currentModule];
+            mod.checklist.push({ id: 'c_' + Date.now(), label: text, checked: false });
+            input.value = '';
+            saveState();
+            renderChecklist();
+            showToast('Item senarai semak ditambah.');
+        }
+
+        function deleteChecklistItem(idx) {
+            if (!appState.isAdmin) return;
+            const mod = appState.modules[appState.currentModule];
+            mod.checklist.splice(idx, 1);
+            saveState();
+            renderChecklist();
+        }
+
+        function resetScenarioInputs() {
+            const mod = appState.modules[appState.currentModule];
+            if (!mod) return;
+            const muridFee = mod.income[0] ? (parseFloat(mod.income[0].rate) || 500) : 500;
+            const subsidy = mod.income[2] ? (parseFloat(mod.income[2].rate) || 0) : 0;
+            const muridInput = document.getElementById('sim-murid');
+            const feeInput = document.getElementById('sim-fee');
+            const subInput = document.getElementById('sim-subsidy');
+            if (muridInput && feeInput && subInput) {
+                muridInput.value = mod.muridCount;
+                feeInput.value = muridFee;
+                subInput.value = subsidy;
+                renderScenarioSimulation();
+            }
+        }
+
+        function renderScenarioSimulation() {
+            const mod = appState.modules[appState.currentModule];
+            const box = document.getElementById('sim-result-box');
+            if (!mod || !box) return;
+
+            const simMurid = Math.max(0, parseInt(document.getElementById('sim-murid').value) || 0);
+            const simFee = Math.max(0, parseFloat(document.getElementById('sim-fee').value) || 0);
+            const simSubsidy = Math.max(0, parseFloat(document.getElementById('sim-subsidy').value) || 0);
+            const guruCount = parseInt(mod.guruCount) || 0;
+            const guruIncome = mod.income[1] ? ((parseFloat(mod.income[1].rate) || 0) * guruCount) : 0;
+
+            const simIncome = (simMurid * simFee) + guruIncome + simSubsidy;
+
+            let simExpense = 0;
+            mod.expense.forEach(item => {
+                const rate = parseFloat(item.rate) || 0;
+                const qty = item.syncType === 'murid' ? simMurid : (item.syncType === 'guru' ? guruCount : (parseFloat(item.qty) || 0));
+                simExpense += rate * qty;
+            });
+
+            const simBalance = simIncome - simExpense;
+            const simPax = (simMurid + guruCount) || 1;
+            const simPerHead = simExpense / simPax;
+
+            box.innerHTML = `
+                <div class="flex justify-between"><span class="text-slate-600">Anggaran Pendapatan Simulasi:</span><span class="font-bold text-emerald-700">${formatRM(simIncome)}</span></div>
+                <div class="flex justify-between"><span class="text-slate-600">Anggaran Perbelanjaan Simulasi:</span><span class="font-bold text-rose-700">${formatRM(simExpense)}</span></div>
+                <div class="flex justify-between border-t border-slate-200 pt-2"><span class="font-bold text-slate-800">Baki / Lebihan Dana Simulasi:</span><span class="font-extrabold ${simBalance >= 0 ? 'text-indigo-700' : 'text-rose-600'}">${formatRM(simBalance)}</span></div>
+                <div class="flex justify-between"><span class="text-slate-600">Purata Kos / Peserta (${simPax} org):</span><span class="font-bold text-slate-800">${formatRM(simPerHead)}</span></div>
+            `;
+        }
+
+        function applyScenarioToModule() {
+            if (!appState.isAdmin) return;
+            const mod = appState.modules[appState.currentModule];
+            const simMurid = Math.max(0, parseInt(document.getElementById('sim-murid').value) || 0);
+            const simFee = Math.max(0, parseFloat(document.getElementById('sim-fee').value) || 0);
+            const simSubsidy = Math.max(0, parseFloat(document.getElementById('sim-subsidy').value) || 0);
+
+            mod.muridCount = simMurid;
+            if (mod.income[0]) {
+                mod.income[0].rate = simFee;
+                mod.income[0].qty = simMurid;
+            }
+            if (mod.income[2]) {
+                mod.income[2].rate = simSubsidy;
+            }
+            mod.income.forEach(item => {
+                if (item.syncType === 'murid') item.qty = simMurid;
+                if (item.syncType === 'guru') item.qty = mod.guruCount;
+            });
+            mod.expense.forEach(item => {
+                if (item.syncType === 'murid') item.qty = simMurid;
+                if (item.syncType === 'guru') item.qty = mod.guruCount;
+            });
+
+            saveState();
+            renderAll();
+            switchSubTab('finance');
+            showToast('Parameter simulasi berjaya diterapkan ke modul semasa!');
+        }
+
+        // ============================================================================
+        // EKSPORT & SANDARAN DATA (CSV & JSON)
+        // ============================================================================
+        function toggleBackupMenu(event) {
+            if (event) event.stopPropagation();
+            document.getElementById('backup-dropdown').classList.toggle('hidden');
+        }
+
+        function csvCell(val) {
+            const str = String(val == null ? '' : val).replace(/"/g, '""');
+            return `"${str}"`;
+        }
+
+        function triggerDownload(blob, filename, msg) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast(msg);
+        }
+
+        function exportFinanceCSV() {
+            document.getElementById('backup-dropdown').classList.add('hidden');
+            const mod = appState.modules[appState.currentModule];
+            let csv = `PENYATA KEWANGAN LAWATAN SK WAWASAN PARIT BUNTAR\n`;
+            csv += `MODUL,${csvCell(mod.name)}\n`;
+            csv += `TARIKH,${csvCell(mod.tripDate)}\n`;
+            csv += `PESERTA,${csvCell(`${mod.muridCount} Murid + ${mod.guruCount} Guru`)}\n\n`;
+            csv += `BAHAGIAN,BUTIRAN,KADAR (RM),KUANTITI,JUMLAH (RM)\n`;
+
+            let totInc = 0, totExp = 0;
+            mod.income.forEach(i => {
+                const sub = (parseFloat(i.rate) || 0) * (parseFloat(i.qty) || 0);
+                totInc += sub;
+                csv += `PENDAPATAN,${csvCell(i.desc)},${(parseFloat(i.rate) || 0).toFixed(2)},${i.qty},${sub.toFixed(2)}\n`;
+            });
+            csv += `JUMLAH PENDAPATAN,,,,${totInc.toFixed(2)}\n\n`;
+
+            mod.expense.forEach(e => {
+                const sub = (parseFloat(e.rate) || 0) * (parseFloat(e.qty) || 0);
+                totExp += sub;
+                csv += `PERBELANJAAN,${csvCell(e.desc)},${(parseFloat(e.rate) || 0).toFixed(2)},${e.qty},${sub.toFixed(2)}\n`;
+            });
+            csv += `JUMLAH PERBELANJAAN,,,,${totExp.toFixed(2)}\n`;
+            csv += `BAKI / LEBIHAN DANA,,,,${(totInc - totExp).toFixed(2)}\n`;
+
+            triggerDownload(
+                new Blob([csv], { type: 'text/csv;charset=utf-8;' }),
+                `Kewangan_Lawatan_${mod.id.toUpperCase()}_SKW.csv`,
+                'Fail kewangan CSV berjaya dimuat turun.'
+            );
+        }
+
+        function exportParticipantsCSV() {
+            document.getElementById('backup-dropdown').classList.add('hidden');
+            const mod = appState.modules[appState.currentModule];
+            let csv = `LEJAR KUTIPAN PESERTA - ${csvCell(mod.name)}\n`;
+            csv += `BIL,NAMA PESERTA,KATEGORI / KELAS,SASARAN (RM),DIBAYAR (RM),BAKI (RM),NO. RESIT,STATUS\n`;
+
+            (mod.participants || []).forEach((p, idx) => {
+                const target = parseFloat(p.target) || 0;
+                const paid = parseFloat(p.paid) || 0;
+                const bal = Math.max(0, target - paid);
+                const st = getParticipantStatus(p);
+                const stLabel = st === 'paid' ? 'Selesai' : (st === 'partial' ? 'Deposit' : 'Belum Bayar');
+                csv += `${idx + 1},${csvCell(p.name)},${csvCell(p.role)},${target.toFixed(2)},${paid.toFixed(2)},${bal.toFixed(2)},${csvCell(p.receipt)},${csvCell(stLabel)}\n`;
+            });
+
+            triggerDownload(
+                new Blob([csv], { type: 'text/csv;charset=utf-8;' }),
+                `Lejar_Peserta_${mod.id.toUpperCase()}_SKW.csv`,
+                'Fail lejar peserta CSV berjaya dimuat turun.'
+            );
+        }
+
+        function exportJSON() {
+            document.getElementById('backup-dropdown').classList.add('hidden');
+            const dataStr = JSON.stringify(appState.modules, null, 2);
+            triggerDownload(
+                new Blob([dataStr], { type: 'application/json' }),
+                `Sandaran_3Modul_Lawatan_SKW_${new Date().toISOString().slice(0, 10)}.json`,
+                'Fail sandaran lengkap (.json) berjaya dimuat turun.'
+            );
+        }
+
+        function importJSON(event) {
+            document.getElementById('backup-dropdown').classList.add('hidden');
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (imported && imported.mod1 && imported.mod2 && imported.mod3) {
+                        appState.modules = imported;
+                        saveState();
+                        initAppData();
+                        showToast('Data sandaran berjaya dipulihkan untuk semua 3 modul!');
+                    } else {
+                        showToast('Format fail sandaran tidak sah.', 'error');
+                    }
+                } catch (err) {
+                    showToast('Gagal membaca fail sandaran JSON.', 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function resetCurrentModule() {
+            const mod = appState.modules[appState.currentModule];
+            showConfirmModal(
+                `Reset ${mod.badge}?`,
+                `Semua pengubahsuaian dalam "${mod.shortTitle}" akan dikembalikan kepada angka asal Kertas Cadangan. Modul lain tidak akan terjejas.`,
+                () => {
+                    appState.modules[appState.currentModule] = JSON.parse(JSON.stringify(DEFAULT_DATA[appState.currentModule]));
+                    saveState();
+                    renderAll();
+                    resetScenarioInputs();
+                    showToast(`${mod.badge} berjaya dikembalikan kepada tetapan asal.`);
+                }
+            );
+        }
+
+        // ============================================================================
+        // PENGURUSAN BARIS KEWANGAN & KUANTITI PESERTA
+        // ============================================================================
+        function addRow(section) {
+            if (!appState.isAdmin) return;
+            const mod = appState.modules[appState.currentModule];
+            const newId = section + '_' + Date.now();
+
+            if (section === 'income') {
+                mod.income.push({
+                    id: newId,
+                    desc: 'Sumber Pendapatan Tambahan / Sumbangan',
+                    rate: 0.00,
+                    qty: 1,
+                    syncType: 'none'
+                });
+                showToast('Ruang pendapatan baharu ditambah.');
+            } else {
+                mod.expense.push({
+                    id: newId,
+                    desc: 'Perkara Perbelanjaan Baharu',
+                    rate: 0.00,
+                    qty: 1,
+                    syncType: 'none'
+                });
+                showToast('Ruang perbelanjaan baharu ditambah.');
+            }
+
+            saveState();
+            renderAll();
+        }
+
+        function deleteRow(section, index) {
+            if (!appState.isAdmin) return;
+            const mod = appState.modules[appState.currentModule];
+            const list = section === 'income' ? mod.income : mod.expense;
+            const itemName = list[index]?.desc || 'item ini';
+
+            showConfirmModal(
+                'Padam Ruang Kewangan?',
+                `Adakah anda pasti ingin memadam ruang "${itemName}" daripada ${mod.badge}?`,
+                () => {
+                    list.splice(index, 1);
+                    saveState();
+                    renderAll();
+                    showToast('Ruang berjaya dipadam.', 'warning');
+                }
+            );
+        }
+
+        function updateRowField(section, index, field, value) {
+            const mod = appState.modules[appState.currentModule];
+            const list = section === 'income' ? mod.income : mod.expense;
+            if (!list[index]) return;
+
+            if (field === 'desc') {
+                list[index].desc = value;
+            } else if (field === 'rate') {
+                list[index].rate = Math.max(0, parseFloat(value) || 0);
+            } else if (field === 'qty') {
+                list[index].qty = Math.max(0, parseFloat(value) || 0);
+                list[index].syncType = 'none';
+            }
+
+            saveState();
+            recalculateTotalsAndUI();
+        }
+
+        function updateParticipantCounts() {
+            const mod = appState.modules[appState.currentModule];
+            const newMurid = Math.max(0, parseInt(document.getElementById('input-murid').value) || 0);
+            const newGuru = Math.max(0, parseInt(document.getElementById('input-guru').value) || 0);
+
+            mod.muridCount = newMurid;
+            mod.guruCount = newGuru;
+
+            mod.income.forEach(item => {
+                if (item.syncType === 'murid') item.qty = newMurid;
+                if (item.syncType === 'guru') item.qty = newGuru;
+            });
+            mod.expense.forEach(item => {
+                if (item.syncType === 'murid') item.qty = newMurid;
+                if (item.syncType === 'guru') item.qty = newGuru;
+            });
+
+            saveState();
+            renderAll();
+            renderScenarioSimulation();
+            showToast(`Bilangan peserta dikemas kini: ${newMurid} Murid, ${newGuru} Guru.`);
+        }
+
+        // ============================================================================
+        // PAPARAN ANTARA MUKA (RENDERING)
+        // ============================================================================
+        function renderAll() {
+            const mod = appState.modules[appState.currentModule];
+            if (!mod) return;
+
+            // Kemas kini Tab 3 Modul (Tarikh & Baki Pantas)
+            ['mod1', 'mod2', 'mod3'].forEach(id => {
+                const m = appState.modules[id];
+                const tab = document.getElementById('tab-' + id);
+                if (!tab || !m) return;
+                const badge = tab.querySelector('.tab-badge');
+                const dateEl = document.getElementById('tab-date-' + id);
+                const balEl = document.getElementById('tab-bal-' + id);
+
+                if (dateEl) dateEl.textContent = m.tripDate || '-';
+                if (balEl) {
+                    const inc = m.income.reduce((s, x) => s + ((parseFloat(x.rate) || 0) * (parseFloat(x.qty) || 0)), 0);
+                    const exp = m.expense.reduce((s, x) => s + ((parseFloat(x.rate) || 0) * (parseFloat(x.qty) || 0)), 0);
+                    balEl.textContent = formatRM(inc - exp);
+                }
+
+                if (id === appState.currentModule) {
+                    tab.className = 'module-tab text-left p-3.5 rounded-xl border-2 border-indigo-400 bg-indigo-600/20 text-white shadow-md transition-all flex items-start justify-between gap-3';
+                    if (badge) badge.className = 'w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm shrink-0 mt-0.5 bg-indigo-500 text-white';
+                } else {
+                    tab.className = 'module-tab text-left p-3.5 rounded-xl border border-slate-700/80 bg-slate-800/40 text-slate-300 hover:bg-slate-800 hover:border-slate-600 transition-all flex items-start justify-between gap-3';
+                    if (badge) badge.className = 'w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm shrink-0 mt-0.5 bg-slate-700 text-slate-300';
+                }
+            });
+
+            // Info Modul, Tarikh & Status
+            document.getElementById('active-module-badge').textContent = mod.badge;
+            document.getElementById('active-module-name').textContent = mod.name;
+            document.getElementById('active-module-ref').textContent = mod.ref;
+            document.getElementById('input-trip-date').value = mod.tripDate || '';
+            document.getElementById('select-doc-status').value = mod.docStatus || 'Draf';
+            document.getElementById('header-status-badge').textContent = `Status: ${mod.docStatus || 'Draf'}`;
+            document.getElementById('sign-doc-status').textContent = `Status: ${mod.docStatus || 'Draf'}`;
+
+            // Info Cetakan
+            document.getElementById('print-ref').textContent = mod.ref;
+            document.getElementById('print-module-title').textContent = `${mod.name.toUpperCase()} — SK WAWASAN PARIT BUNTAR`;
+            document.getElementById('print-trip-date').textContent = mod.tripDate || '-';
+            document.getElementById('print-doc-status').textContent = mod.docStatus || 'Draf';
+
+            // Input Peserta
+            document.getElementById('input-murid').value = mod.muridCount;
+            document.getElementById('input-guru').value = mod.guruCount;
+            const totalPax = (parseInt(mod.muridCount) || 0) + (parseInt(mod.guruCount) || 0);
+            document.getElementById('total-pax-display').textContent = `${totalPax} Orang`;
+            document.getElementById('print-pax').textContent = `${mod.muridCount} Murid + ${mod.guruCount} Guru (${totalPax} Orang)`;
+            document.getElementById('subtab-pax-badge').textContent = mod.participants ? mod.participants.length : totalPax;
+
+            // Pecahan Tiket
+            document.getElementById('ticket-breakdown-box').innerHTML = mod.ticketNotes || '';
+
+            // Keterlihatan Admin
+            document.querySelectorAll('.admin-only').forEach(el => {
+                el.style.display = appState.isAdmin ? '' : 'none';
+            });
+
+            // Jadual Pendapatan
+            const incomeBody = document.getElementById('income-table-body');
+            incomeBody.innerHTML = '';
+            mod.income.forEach((item, idx) => {
+                const rowTotal = (parseFloat(item.rate) || 0) * (parseFloat(item.qty) || 0);
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50/80 transition group';
+                tr.innerHTML = `
+                    <td class="py-2.5 px-4">
+                        <input type="text" value="${escapeHtml(item.desc)}" ${!appState.isAdmin ? 'disabled' : ''}
+                            onchange="updateRowField('income', ${idx}, 'desc', this.value)"
+                            class="w-full bg-transparent font-medium text-slate-800 focus:bg-white focus:ring-2 focus:ring-emerald-500 rounded-lg px-2 py-1 outline-none transition">
+                    </td>
+                    <td class="py-2.5 px-2">
+                        <input type="number" step="0.01" min="0" value="${(parseFloat(item.rate) || 0).toFixed(2)}" ${!appState.isAdmin ? 'disabled' : ''}
+                            oninput="updateRowField('income', ${idx}, 'rate', this.value)"
+                            class="w-full text-right bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 rounded-lg px-2 py-1 font-medium text-slate-700 outline-none transition">
+                    </td>
+                    <td class="py-2.5 px-2">
+                        <input type="number" step="1" min="0" value="${item.qty}" ${!appState.isAdmin ? 'disabled' : ''}
+                            oninput="updateRowField('income', ${idx}, 'qty', this.value)"
+                            class="w-full text-center bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 rounded-lg px-1.5 py-1 font-medium text-slate-700 outline-none transition">
+                    </td>
+                    <td class="py-2.5 px-4 text-right font-bold text-slate-900 whitespace-nowrap" id="inc-row-total-${idx}">
+                        ${formatRM(rowTotal)}
+                    </td>
+                    <td class="py-2.5 px-2 text-center admin-only no-print" style="${!appState.isAdmin ? 'display:none' : ''}">
+                        <button onclick="deleteRow('income', ${idx})" class="w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition flex items-center justify-center" title="Padam ruang ini">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    </td>
+                `;
+                incomeBody.appendChild(tr);
+            });
+
+            // Jadual Perbelanjaan
+            const expenseBody = document.getElementById('expense-table-body');
+            expenseBody.innerHTML = '';
+            mod.expense.forEach((item, idx) => {
+                const rowTotal = (parseFloat(item.rate) || 0) * (parseFloat(item.qty) || 0);
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50/80 transition group';
+                tr.innerHTML = `
+                    <td class="py-2.5 px-4">
+                        <input type="text" value="${escapeHtml(item.desc)}" ${!appState.isAdmin ? 'disabled' : ''}
+                            onchange="updateRowField('expense', ${idx}, 'desc', this.value)"
+                            class="w-full bg-transparent font-medium text-slate-800 focus:bg-white focus:ring-2 focus:ring-rose-500 rounded-lg px-2 py-1 outline-none transition">
+                    </td>
+                    <td class="py-2.5 px-2">
+                        <input type="number" step="0.01" min="0" value="${(parseFloat(item.rate) || 0).toFixed(2)}" ${!appState.isAdmin ? 'disabled' : ''}
+                            oninput="updateRowField('expense', ${idx}, 'rate', this.value)"
+                            class="w-full text-right bg-slate-50 border border-slate-200 focus:bg-white focus:border-rose-500 focus:ring-2 focus:ring-rose-200 rounded-lg px-2 py-1 font-medium text-slate-700 outline-none transition">
+                    </td>
+                    <td class="py-2.5 px-2">
+                        <input type="number" step="1" min="0" value="${item.qty}" ${!appState.isAdmin ? 'disabled' : ''}
+                            oninput="updateRowField('expense', ${idx}, 'qty', this.value)"
+                            class="w-full text-center bg-slate-50 border border-slate-200 focus:bg-white focus:border-rose-500 focus:ring-2 focus:ring-rose-200 rounded-lg px-1.5 py-1 font-medium text-slate-700 outline-none transition">
+                    </td>
+                    <td class="py-2.5 px-4 text-right font-bold text-slate-900 whitespace-nowrap" id="exp-row-total-${idx}">
+                        ${formatRM(rowTotal)}
+                    </td>
+                    <td class="py-2.5 px-2 text-center admin-only no-print" style="${!appState.isAdmin ? 'display:none' : ''}">
+                        <button onclick="deleteRow('expense', ${idx})" class="w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition flex items-center justify-center" title="Padam ruang ini">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    </td>
+                `;
+                expenseBody.appendChild(tr);
+            });
+
+            if (appState.currentSubTab === 'participants') renderParticipantsTable();
+            if (appState.currentSubTab === 'itinerary') renderItineraryTable();
+            if (appState.currentSubTab === 'tools') {
+                renderChecklist();
+                renderScenarioSimulation();
+            }
+
+            recalculateTotalsAndUI();
+        }
+
+        function recalculateTotalsAndUI() {
+            const mod = appState.modules[appState.currentModule];
+            if (!mod) return;
+
+            let totalIncome = 0;
+            let totalExpense = 0;
+
+            mod.income.forEach((item, idx) => {
+                const sub = (parseFloat(item.rate) || 0) * (parseFloat(item.qty) || 0);
+                totalIncome += sub;
+                const cell = document.getElementById(`inc-row-total-${idx}`);
+                if (cell) cell.textContent = formatRM(sub);
+            });
+
+            mod.expense.forEach((item, idx) => {
+                const sub = (parseFloat(item.rate) || 0) * (parseFloat(item.qty) || 0);
+                totalExpense += sub;
+                const cell = document.getElementById(`exp-row-total-${idx}`);
+                if (cell) cell.textContent = formatRM(sub);
+            });
+
+            const balance = totalIncome - totalExpense;
+            const totalPax = ((parseInt(mod.muridCount) || 0) + (parseInt(mod.guruCount) || 0)) || 1;
+            const costPerHead = totalExpense / totalPax;
+            const burnPct = totalIncome > 0 ? Math.min(100, Math.round((totalExpense / totalIncome) * 100)) : (totalExpense > 0 ? 100 : 0);
+
+            document.getElementById('kpi-income').textContent = formatRM(totalIncome);
+            document.getElementById('kpi-income-sub').textContent = `${mod.income.length} sumber dana aktif`;
+
+            document.getElementById('kpi-expense').textContent = formatRM(totalExpense);
+            document.getElementById('kpi-expense-sub').textContent = `${mod.expense.length} ruang perbelanjaan`;
+            document.getElementById('kpi-burn-rate').textContent = `${burnPct}% dana`;
+            const burnBar = document.getElementById('kpi-burn-bar');
+            if (burnBar) {
+                burnBar.style.width = `${burnPct}%`;
+                burnBar.className = `h-full rounded-full transition-all duration-300 ${balance >= 0 ? 'bg-indigo-600' : 'bg-rose-600'}`;
+            }
+
+            const balEl = document.getElementById('kpi-balance');
+            const balStatus = document.getElementById('kpi-balance-status');
+            const balIcon = document.getElementById('kpi-balance-icon');
+            const tableBalEl = document.getElementById('table-total-balance');
+
+            balEl.textContent = formatRM(balance);
+            tableBalEl.textContent = formatRM(balance);
+
+            if (balance >= 0) {
+                balEl.className = 'text-2xl font-extrabold text-indigo-600 mt-1';
+                balIcon.className = 'w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg no-print';
+                balStatus.className = 'text-xs font-semibold text-emerald-600 mt-2';
+                balStatus.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i> Lebihan Dana (Simpanan / Kontingensi)';
+                tableBalEl.className = 'py-3.5 px-4 text-right text-base text-emerald-400';
+            } else {
+                balEl.className = 'text-2xl font-extrabold text-rose-600 mt-1';
+                balIcon.className = 'w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center text-lg no-print';
+                balStatus.className = 'text-xs font-semibold text-rose-600 mt-2';
+                balStatus.innerHTML = '<i class="fa-solid fa-triangle-exclamation mr-1"></i> Defisit! Perbelanjaan melebihi dana';
+                tableBalEl.className = 'py-3.5 px-4 text-right text-base text-rose-400';
+            }
+
+            document.getElementById('kpi-per-head').textContent = formatRM(costPerHead);
+            document.getElementById('table-total-income').textContent = formatRM(totalIncome);
+            document.getElementById('table-total-expense').textContent = formatRM(totalExpense);
+
+            const tabBal = document.getElementById('tab-bal-' + mod.id);
+            if (tabBal) tabBal.textContent = formatRM(balance);
+
+            updateChart(mod);
+        }
+
+        function updateChart(mod) {
+            const ctx = document.getElementById('expenseChart');
+            if (!ctx || typeof Chart === 'undefined') return;
+
+            const labels = mod.expense.map(e => e.desc.length > 26 ? e.desc.substring(0, 26) + '...' : e.desc);
+            const values = mod.expense.map(e => (parseFloat(e.rate) || 0) * (parseFloat(e.qty) || 0));
+
+            const palette = [
+                '#4f46e5', '#0ea5e9', '#10b981', '#f59e0b',
+                '#ec4899', '#8b5cf6', '#f43f5e', '#14b8a6'
+            ];
+
+            if (expenseChartInstance) {
+                expenseChartInstance.data.labels = labels;
+                expenseChartInstance.data.datasets[0].data = values;
+                expenseChartInstance.update();
+            } else {
+                expenseChartInstance = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            data: values,
+                            backgroundColor: palette,
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '62%',
+                        plugins: {
+                            legend: {
+                                position: 'right',
+                                labels: {
+                                    boxWidth: 12,
+                                    font: { size: 11, family: 'Inter' }
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function (context) {
+                                        return ' ' + formatRM(context.raw);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        // ============================================================================
+        // CARIAN PANTAS (CTRL/CMD + K)
+        // ============================================================================
+        function openQuickSearch() {
+            const modal = document.getElementById('quick-search-modal');
+            const input = document.getElementById('quick-search-input');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            input.value = '';
+            runQuickSearch();
+            setTimeout(() => input.focus(), 40);
+        }
+
+        function closeQuickSearch() {
+            const modal = document.getElementById('quick-search-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function runQuickSearch() {
+            const q = (document.getElementById('quick-search-input')?.value || '').toLowerCase().trim();
+            const resultsEl = document.getElementById('quick-search-results');
+            if (!q) {
+                resultsEl.innerHTML = '<div class="p-6 text-center text-slate-400">Taip nama peserta, item kewangan atau aktiviti untuk mencari.</div>';
+                return;
+            }
+
+            const matches = [];
+            ['mod1', 'mod2', 'mod3'].forEach(modKey => {
+                const m = appState.modules[modKey];
+                if (!m) return;
+
+                (m.participants || []).forEach((p, idx) => {
+                    if (String(p.name || '').toLowerCase().includes(q) || String(p.role || '').toLowerCase().includes(q)) {
+                        matches.push({
+                            badge: m.badge,
+                            type: 'Peserta',
+                            title: p.name,
+                            sub: `${p.role} • Dibayar: ${formatRM(p.paid)}`,
+                            action: () => {
+                                switchModule(modKey);
+                                switchSubTab('participants');
+                                setTimeout(() => openReceiptModal(idx), 80);
+                            }
+                        });
+                    }
+                });
+
+                (m.income || []).forEach(inc => {
+                    if (String(inc.desc || '').toLowerCase().includes(q)) {
+                        matches.push({
+                            badge: m.badge,
+                            type: 'Pendapatan',
+                            title: inc.desc,
+                            sub: formatRM((parseFloat(inc.rate) || 0) * (parseFloat(inc.qty) || 0)),
+                            action: () => { switchModule(modKey); switchSubTab('finance'); }
+                        });
+                    }
+                });
+
+                (m.expense || []).forEach(exp => {
+                    if (String(exp.desc || '').toLowerCase().includes(q)) {
+                        matches.push({
+                            badge: m.badge,
+                            type: 'Perbelanjaan',
+                            title: exp.desc,
+                            sub: formatRM((parseFloat(exp.rate) || 0) * (parseFloat(exp.qty) || 0)),
+                            action: () => { switchModule(modKey); switchSubTab('finance'); }
+                        });
+                    }
+                });
+
+                (m.itinerary || []).forEach(it => {
+                    if (String(it.activity || '').toLowerCase().includes(q) || String(it.pic || '').toLowerCase().includes(q)) {
+                        matches.push({
+                            badge: m.badge,
+                            type: 'Tentatif',
+                            title: `${it.day} (${it.time}) - ${it.activity}`,
+                            sub: it.pic,
+                            action: () => { switchModule(modKey); switchSubTab('itinerary'); }
+                        });
+                    }
+                });
+            });
+
+            if (matches.length === 0) {
+                resultsEl.innerHTML = `<div class="p-6 text-center text-slate-400">Tiada padanan untuk "${escapeHtml(q)}".</div>`;
+                return;
+            }
+
+            resultsEl.innerHTML = '';
+            matches.slice(0, 20).forEach((item, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full text-left px-4 py-3 hover:bg-indigo-50/70 transition flex items-center justify-between gap-3';
+                btn.innerHTML = `
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-bold text-[10px]">${escapeHtml(item.badge)}</span>
+                            <span class="text-[10px] font-bold text-indigo-600 uppercase">${escapeHtml(item.type)}</span>
+                        </div>
+                        <div class="font-semibold text-slate-800 truncate mt-0.5">${escapeHtml(item.title)}</div>
+                        <div class="text-[11px] text-slate-500 truncate">${escapeHtml(item.sub)}</div>
+                    </div>
+                    <i class="fa-solid fa-arrow-right text-slate-400 text-xs shrink-0"></i>
+                `;
+                btn.onclick = () => {
+                    closeQuickSearch();
+                    item.action();
+                };
+                resultsEl.appendChild(btn);
+            });
+        }
+
+        // ============================================================================
+        // SALIN PAPAN KLIP (COPY) & HANTAR WHATSAPP (TERMASUK RESIT IBU BAPA)
+        // ============================================================================
+        function copyTextSafe(text, successMsg) {
+            if (!text) {
+                showToast('Tiada teks untuk disalin.', 'warning');
+                return;
+            }
+            const fallbackCopy = () => {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.left = '-9999px';
+                ta.setAttribute('readonly', '');
+                document.body.appendChild(ta);
+                ta.select();
+                let ok = false;
+                try {
+                    ok = document.execCommand('copy');
+                } catch (err) {
+                    ok = false;
+                }
+                document.body.removeChild(ta);
+                return ok;
+            };
+
+            if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast(successMsg || 'Berjaya disalin ke papan klip!');
+                }).catch(() => {
+                    if (fallbackCopy()) {
+                        showToast(successMsg || 'Berjaya disalin ke papan klip!');
+                    } else {
+                        showToast('Gagal menyalin ke papan klip.', 'error');
+                    }
+                });
+            } else if (fallbackCopy()) {
+                showToast(successMsg || 'Berjaya disalin ke papan klip!');
+            } else {
+                showToast('Gagal menyalin ke papan klip.', 'error');
+            }
+        }
+
+        function openWhatsAppWithMessage(message, rawPhone) {
+            if (!message) return;
+            let cleanPhone = String(rawPhone || '').replace(/[^0-9]/g, '');
+            if (cleanPhone.startsWith('0')) {
+                cleanPhone = '60' + cleanPhone.slice(1);
+            }
+            const encoded = encodeURIComponent(message);
+            const url = cleanPhone
+                ? `https://wa.me/${cleanPhone}?text=${encoded}`
+                : `https://wa.me/?text=${encoded}`;
+            const win = window.open(url, '_blank', 'noopener,noreferrer');
+            if (!win) {
+                copyTextSafe(message, 'Tetingkap WhatsApp disekat. Mesej telah disalin ke papan klip!');
+            } else {
+                showToast('Membuka WhatsApp dengan mesej sedia dihantar...');
+            }
+        }
+
+        function buildFinanceSummaryMessage() {
+            const mod = appState.modules[appState.currentModule];
+            const totalIncome = mod.income.reduce((s, x) => s + ((parseFloat(x.rate) || 0) * (parseFloat(x.qty) || 0)), 0);
+            const totalExpense = mod.expense.reduce((s, x) => s + ((parseFloat(x.rate) || 0) * (parseFloat(x.qty) || 0)), 0);
+            const balance = totalIncome - totalExpense;
+            const totalPax = ((parseInt(mod.muridCount) || 0) + (parseInt(mod.guruCount) || 0)) || 1;
+            const perHead = totalExpense / totalPax;
+
+            return [
+                `*RINGKASAN KEWANGAN LAWATAN - SK WAWASAN PARIT BUNTAR*`,
+                `Modul: *${mod.name}*`,
+                `Tarikh: ${mod.tripDate || '-'}`,
+                `Peserta: ${mod.muridCount} Murid + ${mod.guruCount} Guru (${totalPax} org)`,
+                `Status: ${mod.docStatus || 'Draf'}`,
+                ``,
+                `*Pendapatan:* ${formatRM(totalIncome)}`,
+                ...mod.income.map(i => `• ${i.desc}: ${formatRM((parseFloat(i.rate) || 0) * (parseFloat(i.qty) || 0))}`),
+                ``,
+                `*Perbelanjaan:* ${formatRM(totalExpense)}`,
+                ...mod.expense.map(e => `• ${e.desc}: ${formatRM((parseFloat(e.rate) || 0) * (parseFloat(e.qty) || 0))}`),
+                ``,
+                `*Baki / Lebihan Dana:* ${formatRM(balance)}`,
+                `*Purata Kos / Peserta:* ${formatRM(perHead)}`
+            ].join('\n');
+        }
+
+        function copyFinanceSummaryText() {
+            copyTextSafe(buildFinanceSummaryMessage(), 'Ringkasan kewangan berjaya disalin untuk WhatsApp!');
+        }
+
+        function sendFinanceSummaryWhatsApp() {
+            openWhatsAppWithMessage(buildFinanceSummaryMessage(), '');
+        }
+
+        function buildParticipantsSummaryMessage() {
+            const mod = appState.modules[appState.currentModule];
+            const list = Array.isArray(mod.participants) ? mod.participants : [];
+            const totalCollected = list.reduce((s, p) => s + (parseFloat(p.paid) || 0), 0);
+            const paidCount = list.filter(p => getParticipantStatus(p) === 'paid').length;
+
+            return [
+                `*STATUS KUTIPAN PESERTA - SK WAWASAN PARIT BUNTAR*`,
+                `Modul: *${mod.shortTitle}*`,
+                `Tarikh: ${mod.tripDate || '-'}`,
+                `Terkumpul: *${formatRM(totalCollected)}* (${paidCount}/${list.length} Selesai)`,
+                ``,
+                ...list.map((p, idx) => {
+                    const st = getParticipantStatus(p);
+                    const tag = st === 'paid' ? 'SELESAI' : (st === 'partial' ? 'DEPOSIT' : 'BELUM');
+                    return `${idx + 1}. ${p.name} (${p.role}) - ${formatRM(p.paid)}/${formatRM(p.target)} [${tag}]`;
+                })
+            ].join('\n');
+        }
+
+        function copyParticipantsSummaryText() {
+            copyTextSafe(buildParticipantsSummaryMessage(), 'Senarai kutipan peserta berjaya disalin!');
+        }
+
+        function sendParticipantsSummaryWhatsApp() {
+            openWhatsAppWithMessage(buildParticipantsSummaryMessage(), '');
+        }
+
+        function buildItineraryMessage() {
+            const mod = appState.modules[appState.currentModule];
+            const list = Array.isArray(mod.itinerary) ? mod.itinerary : [];
+            return [
+                `*TENTATIF PROGRAM LAWATAN - SK WAWASAN PARIT BUNTAR*`,
+                `Modul: *${mod.name}*`,
+                `Tarikh: ${mod.tripDate || '-'}`,
+                ``,
+                ...list.map(it => `• *${it.day}* (${it.time}): ${it.activity} [${it.price}] — PIC: ${it.pic}`)
+            ].join('\n');
+        }
+
+        function copyItineraryText() {
+            copyTextSafe(buildItineraryMessage(), 'Tentatif program berjaya disalin!');
+        }
+
+        function sendItineraryWhatsApp() {
+            openWhatsAppWithMessage(buildItineraryMessage(), '');
+        }
+
+        function openReceiptModal(idx) {
+            const mod = appState.modules[appState.currentModule];
+            const p = mod.participants && mod.participants[idx];
+            if (!p) return;
+            activeReceiptParticipantIndex = idx;
+
+            const target = parseFloat(p.target) || 0;
+            const paid = parseFloat(p.paid) || 0;
+            const bal = Math.max(0, target - paid);
+            const st = getParticipantStatus(p);
+            const statusText = st === 'paid' ? 'SELESAI BAYAR' : (st === 'partial' ? 'BAYARAN DEPOSIT' : 'BELUM BAYAR');
+            const rcptNo = p.receipt && p.receipt !== '-' ? p.receipt : `RES-${(idx + 1).toString().padStart(3, '0')}`;
+
+            document.getElementById('rcpt-module-name').textContent = `${mod.badge}: ${mod.name}`;
+            document.getElementById('rcpt-number').textContent = rcptNo;
+            document.getElementById('rcpt-name').textContent = p.name;
+            document.getElementById('rcpt-role').textContent = p.role || '-';
+            document.getElementById('rcpt-date').textContent = mod.tripDate || '-';
+            document.getElementById('rcpt-status').textContent = statusText;
+            document.getElementById('rcpt-target').textContent = formatRM(target);
+            document.getElementById('rcpt-paid').textContent = formatRM(paid);
+            document.getElementById('rcpt-balance').textContent = formatRM(bal);
+            document.getElementById('rcpt-parent-phone').value = p.parentPhone || '';
+
+            const modal = document.getElementById('receipt-print-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeReceiptModal() {
+            const modal = document.getElementById('receipt-print-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            activeReceiptParticipantIndex = null;
+        }
+
+        function saveReceiptParentPhone(phoneVal) {
+            if (activeReceiptParticipantIndex === null) return;
+            const mod = appState.modules[appState.currentModule];
+            const p = mod.participants && mod.participants[activeReceiptParticipantIndex];
+            if (!p) return;
+            p.parentPhone = phoneVal.trim();
+            saveState();
+        }
+
+        function buildReceiptWhatsAppText(p, idx, mod) {
+            const target = parseFloat(p.target) || 0;
+            const paid = parseFloat(p.paid) || 0;
+            const bal = Math.max(0, target - paid);
+            const st = getParticipantStatus(p);
+            const statusText = st === 'paid' ? 'Selesai Bayar' : (st === 'partial' ? 'Deposit / Separa' : 'Belum Bayar');
+            const rcptNo = p.receipt && p.receipt !== '-' ? p.receipt : `RES-${(idx + 1).toString().padStart(3, '0')}`;
+
+            return [
+                `*RESIT RASMI BAYARAN LAWATAN*`,
+                `*SK Wawasan, 34200 Parit Buntar*`,
+                `--------------------------------`,
+                `No. Resit: *${rcptNo}*`,
+                `Program: *${mod.shortTitle}*`,
+                `Tarikh Lawatan: ${mod.tripDate || '-'}`,
+                `Nama Peserta: *${p.name}* (${p.role || '-'})`,
+                `Sasaran Bayaran: ${formatRM(target)}`,
+                `Jumlah Dibayar: *${formatRM(paid)}*`,
+                `Baki Tertunggak: *${formatRM(bal)}*`,
+                `Status: *${statusText}*`,
+                `--------------------------------`,
+                `Terima kasih atas kerjasama ibu bapa/waris. Sebarang pertanyaan sila hubungi pihak penyelaras lawatan SK Wawasan.`
+            ].join('\n');
+        }
+
+        function copyReceiptTextToClipboard() {
+            if (activeReceiptParticipantIndex === null) return;
+            const mod = appState.modules[appState.currentModule];
+            const p = mod.participants && mod.participants[activeReceiptParticipantIndex];
+            if (!p) return;
+            copyTextSafe(buildReceiptWhatsAppText(p, activeReceiptParticipantIndex, mod), 'Teks resit peserta berjaya disalin!');
+        }
+
+        function sendReceiptWhatsApp() {
+            if (activeReceiptParticipantIndex === null) return;
+            const mod = appState.modules[appState.currentModule];
+            const p = mod.participants && mod.participants[activeReceiptParticipantIndex];
+            if (!p) return;
+            const phone = document.getElementById('rcpt-parent-phone')?.value || p.parentPhone || '';
+            openWhatsAppWithMessage(buildReceiptWhatsAppText(p, activeReceiptParticipantIndex, mod), phone);
+        }
+
+        function printReceiptCard() {
+            document.body.classList.add('printing-receipt');
+            window.print();
+            setTimeout(() => {
+                document.body.classList.remove('printing-receipt');
+            }, 400);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text == null ? '' : String(text);
+            return div.innerHTML;
+        }
+
+        // Pintasan papan kekunci & klik luar dropdown
+        document.addEventListener('click', function (e) {
+            const dropdown = document.getElementById('backup-dropdown');
+            if (dropdown && !dropdown.classList.contains('hidden')) {
+                if (!e.target.closest('#backup-dropdown') && !e.target.closest('button[onclick*="toggleBackupMenu"]')) {
+                    dropdown.classList.add('hidden');
+                }
+            }
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+                if (appState.isAuthenticated) {
+                    e.preventDefault();
+                    openQuickSearch();
+                }
+            } else if (e.key === 'Escape') {
+                closeQuickSearch();
+                closeReceiptModal();
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', checkAuthSession);
+    </script>
+</body>
+</html>
